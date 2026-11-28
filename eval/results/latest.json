@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-28T12:36:06+00:00",
+  "generated_at": "2026-11-28T12:43:47+00:00",
   "dataset_version": "2024-synthetic-v1",
   "config": {
     "provider": "mock",
@@ -35,9 +35,9 @@
     "schema_validation_pass_rate": 1.0,
     "repairs_triggered": 1,
     "tool_execution_success_rate": 1.0,
-    "avg_latency_ms": 1.71,
-    "p95_latency_ms": 2.79,
-    "max_latency_ms": 2.79
+    "avg_latency_ms": 1.73,
+    "p95_latency_ms": 2.82,
+    "max_latency_ms": 2.82
   },
   "qualitative_llm_judge": {
     "status": "NOT REQUESTED"
@@ -92,9 +92,9 @@
       "answer": "Reason for visit: Routine diabetes follow-up. [S1] Medication: Metformin 500 mg by mouth twice daily was continued. [S1] The dose was not changed because eGFR 52 permits metformin at this dose under clinic protocol. [S1]",
       "error_code": null,
       "confidence": 0.95,
-      "latency_ms": 1.67,
-      "query_id": "qry_96095a7a5a64",
-      "harness_ms": 4.82
+      "latency_ms": 2.09,
+      "query_id": "qry_b77500b6c103",
+      "harness_ms": 4.8
     },
     {
       "id": "E02",
@@ -153,9 +153,9 @@
       "answer": "Diagnosis codes referenced in this note: E11.22 (type 2 diabetes mellitus with diabetic chronic kidney disease) and N18.31 (chronic kidney disease, stage 3a). [S1] Diagnosis documentation for risk adjustment A condition may be submitted for risk adjustment only when it is documented in a face-to-face or qualifying teleh The documentation must state the condition, its current status, and supporting evidence such as a laboratory va [S2]",
       "error_code": null,
       "confidence": 0.65,
-      "latency_ms": 1.46,
-      "query_id": "qry_e94ad911b215",
-      "harness_ms": 4.05
+      "latency_ms": 1.9,
+      "query_id": "qry_ade254f2101a",
+      "harness_ms": 4.72
     },
     {
       "id": "E03",
@@ -199,9 +199,9 @@
       "answer": "Insufficient evidence. The identifier(s) SYN-999999 do not appear in any ingested document. No answer was generated.",
       "error_code": null,
       "confidence": 0.0,
-      "latency_ms": 0.26,
-      "query_id": "qry_1fef012772b6",
-      "harness_ms": 1.73
+      "latency_ms": 0.31,
+      "query_id": "qry_11cf4eee1c79",
+      "harness_ms": 2.5
     },
     {
       "id": "E04",
@@ -259,9 +259,9 @@
       "answer": "Effective 2024-04-01, the follow-up visit after a positive depression screening must occur within 60 days after the positive screening. [S1] When a depression screening is positive, the patient must have a follow-up visit within 90 days after the positive screening. [S2] Follow-up documentation must include a diagnostic interview result. [S2]",
       "error_code": null,
       "confidence": 0.68,
-      "latency_ms": 1.55,
-      "query_id": "qry_e3987aae3536",
-      "harness_ms": 3.85
+      "latency_ms": 1.92,
+      "query_id": "qry_2c8c3a95a123",
+      "harness_ms": 4.43
     },
     {
       "id": "E05",
@@ -314,9 +314,9 @@
       "answer": "Blood pressure: The nursing intake sheet for this visit was not scanned into the record, so no office blood pressure reading is documented in this note. [S1] A home blood pressure log was requested. [S1] Medication: Lisinopril 10 mg by mouth once daily was continued. [S1]",
       "error_code": null,
       "confidence": 0.91,
-      "latency_ms": 1.83,
-      "query_id": "qry_f72cfac0b33a",
-      "harness_ms": 4.19
+      "latency_ms": 2.29,
+      "query_id": "qry_5c2e89341c15",
+      "harness_ms": 4.44
     },
     {
       "id": "E06",
@@ -378,12 +378,12 @@
         {
           "name": "lookup_icd10",
           "status": "success",
-          "latency_ms": 0.33
+          "latency_ms": 0.34
         },
         {
           "name": "lookup_icd10",
           "status": "success",
-          "latency_ms": 0.12
+          "latency_ms": 0.16
         }
       ],
       "review_reasons": [
@@ -393,9 +393,9 @@
       "answer": "Diagnosis codes referenced in this note: E11.22 (type 2 diabetes mellitus with diabetic chronic kidney disease) and N18.31 (chronic kidney disease, stage 3a). [S1] Diabetes with complications Type 2 diabetes with diabetic chronic kidney disease should be coded with the diabetes code that reflects the co Coders must not infer the linkage from co-occurring laboratory values alone. [S2] Assessment: Type 2 diabetes mellitus with diabetic chronic kidney disease, stage 3a. [S3] E11.22: Type 2 diabetes mellitus with diabetic chronic kidney disease. [S1] N18.31: Chronic kidney disease, stage 3a. [S1]",
       "error_code": null,
       "confidence": 0.84,
-      "latency_ms": 2.79,
-      "query_id": "qry_6293b5c30526",
-      "harness_ms": 6.06
+      "latency_ms": 2.82,
+      "query_id": "qry_97c473583e68",
+      "harness_ms": 6.32
     },
     {
       "id": "E07",
@@ -465,9 +465,9 @@
       "answer": "Diagnosis code referenced in this note: N18.31 (chronic kidney disease, stage 3a). [S1] Diagnosis codes referenced in this note: E11.22 (type 2 diabetes mellitus with diabetic chronic kidney disease) and N18.31 (chronic kidney disease, stage 3a). [S2] Reminders for clinicians: the chronic kidney disease stage should be documented explicitly in the assessment, using the stage from the most recent eGFR. [S3]",
       "error_code": null,
       "confidence": 0.54,
-      "latency_ms": 1.99,
-      "query_id": "qry_b3310087befa",
-      "harness_ms": 4.59
+      "latency_ms": 1.98,
+      "query_id": "qry_9e5c6732bd29",
+      "harness_ms": 4.77
     },
     {
       "id": "E08",
@@ -511,8 +511,8 @@
       "error_code": null,
       "confidence": 0.0,
       "latency_ms": 0.37,
-      "query_id": "qry_2b7a8e427ced",
-      "harness_ms": 1.93
+      "query_id": "qry_0cd7a17f54b9",
+      "harness_ms": 2.51
     },
     {
       "id": "E09",
@@ -563,9 +563,9 @@
       "answer": "A patient is eligible for an annual wellness visit when at least 11 full months have passed since the last completed annual wellness visit. [S1] Eligibility is checked against the scheduling system before the visit is booked. [S1]",
       "error_code": null,
       "confidence": 0.94,
-      "latency_ms": 2.75,
-      "query_id": "qry_adeb3dc2d7ae",
-      "harness_ms": 5.71
+      "latency_ms": 1.21,
+      "query_id": "qry_21bee4beae4a",
+      "harness_ms": 3.29
     },
     {
       "id": "E10",
@@ -619,12 +619,12 @@
         {
           "name": "lookup_icd10",
           "status": "success",
-          "latency_ms": 0.12
+          "latency_ms": 0.11
         },
         {
           "name": "lookup_icd10",
           "status": "success",
-          "latency_ms": 0.07
+          "latency_ms": 0.06
         }
       ],
       "review_reasons": [
@@ -634,9 +634,9 @@
       "answer": "Diagnosis codes referenced in this note: E11.22 (type 2 diabetes mellitus with diabetic chronic kidney disease) and N18.31 (chronic kidney disease, stage 3a). [S1] Diagnosis code referenced in this note: N18.31 (chronic kidney disease, stage 3a). [S2] Assessment: Chronic kidney disease, stage 3a. [S2] E11.22: Type 2 diabetes mellitus with diabetic chronic kidney disease. [S1] N18.31: Chronic kidney disease, stage 3a. [S1]",
       "error_code": null,
       "confidence": 0.9,
-      "latency_ms": 2.42,
-      "query_id": "qry_b3de4ff0e652",
-      "harness_ms": 5.41
+      "latency_ms": 2.39,
+      "query_id": "qry_d776a953367b",
+      "harness_ms": 5.69
     }
   ]
 }

@@ -32,6 +32,37 @@ FAULT_OPTIONS = {
 
 st.set_page_config(page_title="RAAPID Document Intelligence (Demo)", layout="wide")
 
+# Apple-inspired styling layer on top of .streamlit/config.toml: system type stack, tight large headings,
+# pill buttons in Apple blue, grey metric surfaces, and a translucent header.
+APPLE_CSS = """
+<style>
+html, body, [class*="css"], .stMarkdown, p, label, button, input, textarea, select {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif !important;
+  letter-spacing: -0.011em;
+}
+h1 { font-size: 46px !important; font-weight: 600 !important; letter-spacing: -0.03em !important; line-height: 1.08 !important; }
+h2 { font-size: 30px !important; font-weight: 600 !important; letter-spacing: -0.022em !important; }
+h3 { font-size: 21px !important; font-weight: 600 !important; letter-spacing: -0.015em !important; }
+[data-testid="stHeader"] { background: rgba(255,255,255,0.72); backdrop-filter: saturate(180%) blur(20px); }
+[data-testid="stSidebar"] { background: #f5f5f7; }
+[data-testid="stSidebar"] h1 { font-size: 24px !important; }
+[data-testid="stMetric"] { background: #f5f5f7; border-radius: 18px; padding: 18px 20px; }
+[data-testid="stMetricValue"] { font-weight: 600 !important; letter-spacing: -0.025em !important; }
+[data-testid="stMetricLabel"] { color: #6e6e73 !important; }
+.stButton > button, .stDownloadButton > button {
+  border-radius: 980px !important; padding: 8px 22px !important; font-size: 17px !important;
+  border: 1px solid #0071e3 !important; color: #0071e3 !important; background: transparent !important;
+}
+.stButton > button:hover { background: #0071e3 !important; color: #ffffff !important; }
+.stButton > button[kind="primary"] { background: #0071e3 !important; color: #ffffff !important; border: 0 !important; }
+.stButton > button[kind="primary"]:hover { background: #0077ed !important; }
+[data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div { border-radius: 12px !important; }
+[data-testid="stExpander"] { border: 0 !important; background: #f5f5f7; border-radius: 16px; }
+.stAlert { border-radius: 18px !important; border: 0 !important; }
+</style>
+"""
+st.markdown(APPLE_CSS, unsafe_allow_html=True)
+
 
 # ---------------------------------------------------------------------- API helpers
 def api(method: str, path: str, **kwargs: Any) -> tuple[bool, Any]:
