@@ -6,65 +6,79 @@
 <title>RAAPID · Grounded Document Intelligence</title>
 <link rel="icon" href="data:,">
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#6b7280;--line:#e3e6eb;--accent:#1e3a5f;--accent-ink:#fff;
---ok:#166534;--okbg:#ecfdf3;--warn:#8a4b0b;--warnbg:#fff7e6;--err:#991b1b;--errbg:#fdf0f0;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1115;--card:#171a21;--ink:#e6e8eb;--muted:#9aa3ad;--line:#2a2f38;--accent:#8fb3e0;--accent-ink:#0f1115;
---ok:#86efac;--okbg:#0f2a1a;--warn:#fcd34d;--warnbg:#2a1f08;--err:#fca5a5;--errbg:#2a1212}}
-:root[data-theme="dark"]{--bg:#0f1115;--card:#171a21;--ink:#e6e8eb;--muted:#9aa3ad;--line:#2a2f38;--accent:#8fb3e0;--accent-ink:#0f1115;
---ok:#86efac;--okbg:#0f2a1a;--warn:#fcd34d;--warnbg:#2a1f08;--err:#fca5a5;--errbg:#2a1212}
+:root{--bg:#f6f7f9;--card:#ffffff;--ink:#1d2330;--muted:#5f6876;--line:#e1e5eb;--accent:#1e3a5f;--accent-ink:#ffffff;--focus:#2563eb;
+--ok:#166534;--okbg:#ecfdf3;--warn:#7c4a03;--warnbg:#fff7e6;--err:#991b1b;--errbg:#fdf0f0;--hi:#fff3b0;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1115;--card:#171a21;--ink:#e6e8eb;--muted:#9aa3ad;--line:#2a2f38;--accent:#8fb3e0;--accent-ink:#0f1115;--focus:#7aa7ff;
+--ok:#86efac;--okbg:#0f2a1a;--warn:#fcd34d;--warnbg:#2a1f08;--err:#fca5a5;--errbg:#2a1212;--hi:#5b4a00;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1115;--card:#171a21;--ink:#e6e8eb;--muted:#9aa3ad;--line:#2a2f38;--accent:#8fb3e0;--accent-ink:#0f1115;--focus:#7aa7ff;
+--ok:#86efac;--okbg:#0f2a1a;--warn:#fcd34d;--warnbg:#2a1f08;--err:#fca5a5;--errbg:#2a1212;--hi:#5b4a00;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
-header h1{font-size:17px;margin:0;letter-spacing:.2px}
-header .sub{color:var(--muted);font-size:13px}
-nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
-nav button{background:none;border:1px solid transparent;color:var(--muted);padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0}
+header .sub{color:var(--muted);font-size:12px}
+nav{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto}
+nav button{background:none;border:1px solid transparent;color:var(--muted);padding:6px 10px;border-radius:8px;cursor:pointer;font:inherit;font-size:14px}
 nav button.on{color:var(--ink);border-color:var(--line);background:var(--bg)}
-main{max-width:1100px;margin:0 auto;padding:20px}
-.banner{border-radius:10px;padding:10px 14px;margin:0 0 16px;font-size:14px}
-.warn{background:var(--warnbg);color:var(--warn)}
-.ok{background:var(--okbg);color:var(--ok)}
-.err{background:var(--errbg);color:var(--err)}
-.info{background:var(--card);border:1px solid var(--line);color:var(--muted)}
+button.theme{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-size:13px}
+main{max-width:1160px;margin:0 auto;padding:20px}
+.banner{border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:14px}
+.warn{background:var(--warnbg);color:var(--warn)}.ok{background:var(--okbg);color:var(--ok)}.err{background:var(--errbg);color:var(--err)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
-h2{font-size:19px;margin:0 0 10px}
-h3{font-size:15px;margin:18px 0 8px}
+h2{font-size:18px;margin:0 0 8px}h3{font-size:15px;margin:16px 0 8px}
 .muted{color:var(--muted);font-size:13px}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
-.metric{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
-.metric .v{font-size:22px;font-weight:600}
-.metric .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
-button.primary,.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font:inherit}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.metric{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
+.metric .v{font-size:21px;font-weight:600}.metric .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+button.primary{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font:inherit}
 button.secondary{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit}
+button.danger{background:var(--card);color:var(--err);border:1px solid var(--err);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit}
 button:disabled{opacity:.5;cursor:not-allowed}
-textarea,input[type=text],select{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
-textarea{min-height:82px;resize:vertical}
+textarea,input[type=text],input[type=number],select{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit}
+textarea{min-height:80px;resize:vertical}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
 tr.click{cursor:pointer}tr.click:hover{background:var(--bg)}
-.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;border:1px solid var(--line)}
-.pill.pass,.pill.Met{color:var(--ok);border-color:var(--ok)}
-.pill.fail{color:var(--err);border-color:var(--err)}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;border:1px solid var(--line);color:var(--muted)}
+.pill.pass,.pill.enforced{color:var(--ok);border-color:var(--ok)}
+.pill.fail,.pill.off{color:var(--err);border-color:var(--err)}
+.pill.cfg{color:var(--accent);border-color:var(--accent)}
 details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0;background:var(--card)}
 summary{cursor:pointer;font-weight:500}
-pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;font:12.5px/1.45 var(--mono);white-space:pre-wrap;word-break:break-word}
-.excerpt{border-left:3px solid var(--accent);padding:4px 10px;margin:6px 0;color:var(--ink);background:var(--bg);border-radius:0 6px 6px 0}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;font:12.5px/1.45 var(--mono);white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+.excerpt{border-left:3px solid var(--accent);padding:4px 10px;margin:6px 0;background:var(--bg);border-radius:0 6px 6px 0}
+mark{background:var(--hi);color:inherit;border-radius:3px;padding:0 2px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .hidden{display:none}
-.spin{color:var(--muted)}
+.two{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+@media (max-width:820px){.two{grid-template-columns:1fr}nav{margin-left:0}main{padding:14px}}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:26px;text-align:center;background:var(--bg);cursor:pointer}
+.drop.over{border-color:var(--focus);background:var(--card)}
+.bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--accent)}
+.timeline{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+.timeline li{position:relative;padding:4px 0 10px 16px}
+.timeline li::before{content:"";position:absolute;left:-6px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.timeline .t{font-weight:600}.timeline .d{color:var(--muted);font-size:13px;word-break:break-word}
+.toast{position:fixed;right:16px;bottom:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;box-shadow:0 4px 18px rgba(0,0,0,.15);max-width:360px;z-index:9}
+.skel{background:linear-gradient(90deg,var(--line),var(--bg),var(--line));background-size:200% 100%;animation:sh 1.2s infinite;border-radius:6px;height:14px;margin:8px 0}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@media (prefers-reduced-motion: reduce){.skel{animation:none}}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:24px}
-@media (max-width:640px){header{padding:10px 12px}main{padding:14px}nav{margin-left:0}}
 </style>
 </head>
 <body>
 <header>
   <div><h1>RAAPID</h1><div class="sub">Grounded clinical &amp; policy document intelligence</div></div>
   <span id="health" class="pill">checking…</span>
-  <nav id="nav">
+  <button class="theme" id="theme-btn" aria-label="Change appearance">Appearance: System</button>
+  <nav id="nav" aria-label="Main">
     <button data-view="home" class="on">Home</button>
     <button data-view="ask">Ask</button>
+    <button data-view="retrieval">Retrieval</button>
+    <button data-view="lab">AI Lab</button>
     <button data-view="docs">Documents</button>
     <button data-view="eval">Evaluation</button>
     <button data-view="history">History</button>
@@ -79,46 +93,90 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:24px}
   <section id="view-home">
     <div class="card">
       <h2>Answers only from the documents, with a source for every claim</h2>
-      <p class="muted" style="margin:0 0 12px">Ask a question about the sample clinical notes and policies. The system retrieves passages, answers from them with inline citations, calls a tool when a code is needed, and refuses or flags anything the evidence does not support.</p>
+      <p class="muted" style="margin:0 0 12px">Ask about the sample clinical notes and policies. The system retrieves passages, answers from them with inline citations, calls a tool when a code is needed, and refuses or flags anything the evidence does not support.</p>
       <div class="chips" id="home-samples"></div>
     </div>
-    <div class="card">
-      <h2>Performance</h2>
-      <div id="home-perf" class="muted">Loading the latest evaluation…</div>
-    </div>
-    <div class="card">
-      <h2>Assignment requirements</h2>
-      <div style="overflow:auto"><table id="req-table"></table></div>
-    </div>
+    <div class="card"><h2>Performance</h2><div id="home-perf"><div class="skel"></div><div class="skel" style="width:70%"></div></div></div>
+    <div class="card"><h2>Assignment requirements</h2><div style="overflow:auto"><table id="req-table"></table></div></div>
   </section>
 
   <!-- ASK -->
   <section id="view-ask" class="hidden">
     <div class="card">
       <h2>Ask a question</h2>
-      <div class="row" style="margin-bottom:10px">
-        <select id="example" style="max-width:100%;flex:1"></select>
-      </div>
-      <textarea id="question" placeholder="e.g. Which ICD-10 code is documented for type 2 diabetes with diabetic CKD?"></textarea>
-      <div class="row" style="margin-top:10px">
+      <select id="example" aria-label="Example questions"></select>
+      <div style="margin:10px 0"><textarea id="question" aria-label="Question" placeholder="e.g. Which ICD-10 code is documented for type 2 diabetes with diabetic CKD?"></textarea></div>
+      <details id="ask-options">
+        <summary>Options for this question (defaults from the server)</summary>
+        <div class="two" style="margin-top:10px">
+          <label>Top-K evidence chunks<input type="number" id="o-topk" min="1" max="10" value="4"></label>
+          <label>Relevance threshold (0–1)<input type="number" id="o-thr" min="0" max="1" step="0.01" value="0.12"></label>
+          <label>Prompt version<select id="o-prompt"><option value="v2">v2 (strict grounding)</option><option value="v1">v1 (first draft)</option></select></label>
+          <label>Claim overlap threshold (0.2–0.9)<input type="number" id="o-overlap" min="0.2" max="0.9" step="0.05" value="0.5"></label>
+        </div>
+        <p class="muted">These apply to this question only. They are recorded with the run, so you can see exactly which settings produced each answer.</p>
+      </details>
+      <div class="row" style="margin-top:12px">
         <button class="primary" id="ask-btn">Ask</button>
-        <span class="muted" id="ask-status"></span>
+        <button class="secondary" id="retry-btn" disabled>Retry with same options</button>
+        <span class="muted" id="ask-status" aria-live="polite"></span>
       </div>
     </div>
-    <div id="ask-result"></div>
+    <div id="attempts"></div>
+    <div class="card" id="failure-lab">
+      <h2>Break the AI</h2>
+      <p class="muted">Deliberately trigger failure modes against the current question and see how the system responds. Requires fault injection to be enabled on the server; the public deployment has it disabled.</p>
+      <div class="chips" id="fault-buttons"></div>
+      <div id="fault-result" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <!-- RETRIEVAL INSPECTOR -->
+  <section id="view-retrieval" class="hidden">
+    <div class="card">
+      <h2>Retrieval inspector</h2>
+      <p class="muted">See exactly what the model would receive for a query. This runs retrieval and the sanitiser only. It never calls the model and is not stored in history.</p>
+      <textarea id="insp-q" aria-label="Query to inspect" placeholder="Type a query to inspect"></textarea>
+      <div class="row" style="margin-top:10px"><button class="primary" id="insp-btn">Inspect retrieval</button><span class="muted" id="insp-status"></span></div>
+    </div>
+    <div id="insp-result"></div>
+  </section>
+
+  <!-- AI LAB -->
+  <section id="view-lab" class="hidden">
+    <div class="card">
+      <h2>AI Lab</h2>
+      <p class="muted">Run the same question under two configurations and compare what changes. Retrieval settings change the evidence the model sees. In mock mode the prompt version has no effect, and the banner below says so.</p>
+      <div id="lab-mode"></div>
+      <textarea id="lab-q" aria-label="Lab question" placeholder="e.g. Within how many days must follow-up occur after a positive depression screening?"></textarea>
+      <div class="two" style="margin-top:12px">
+        <div class="card" style="margin:0"><h3 style="margin-top:0">Configuration A</h3>
+          <label>Top-K<input type="number" id="a-topk" min="1" max="10" value="4"></label>
+          <label>Threshold<input type="number" id="a-thr" min="0" max="1" step="0.01" value="0.12"></label>
+          <label>Prompt<select id="a-prompt"><option value="v2">v2</option><option value="v1">v1</option></select></label></div>
+        <div class="card" style="margin:0"><h3 style="margin-top:0">Configuration B</h3>
+          <label>Top-K<input type="number" id="b-topk" min="1" max="10" value="1"></label>
+          <label>Threshold<input type="number" id="b-thr" min="0" max="1" step="0.01" value="0.12"></label>
+          <label>Prompt<select id="b-prompt"><option value="v1">v1</option><option value="v2">v2</option></select></label></div>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="primary" id="lab-btn">Run both</button><span class="muted" id="lab-status"></span></div>
+    </div>
+    <div id="lab-result"></div>
   </section>
 
   <!-- DOCUMENTS -->
   <section id="view-docs" class="hidden">
     <div class="card">
       <h2>Document library</h2>
-      <p class="muted">Upload synthetic PDF or TXT files. Each file is extracted, chunked, and indexed. Uploads on this deployment are kept only until the server restarts.</p>
-      <div class="row">
-        <input type="file" id="upload" accept=".pdf,.txt">
-        <button class="secondary" id="upload-btn">Ingest file</button>
-        <button class="secondary" id="sample-btn">Load sample corpus</button>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose or drop PDF and TXT files">
+        <strong>Drop PDF or TXT files here</strong><div class="muted">or click to browse · several files at once · synthetic data only</div>
+        <input type="file" id="upload" accept=".pdf,.txt" multiple hidden>
       </div>
-      <div id="upload-msg" class="muted" style="margin-top:8px"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="secondary" id="sample-btn">Load sample corpus</button>
+        <span class="muted">Uploads are kept on this server until it restarts.</span>
+      </div>
+      <div id="queue" style="margin-top:12px"></div>
     </div>
     <div class="card"><div style="overflow:auto"><table id="docs-table"></table></div></div>
     <div id="doc-detail"></div>
@@ -128,8 +186,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:24px}
   <section id="view-eval" class="hidden">
     <div class="card">
       <h2>Evaluation</h2>
-      <p class="muted">Ten cases with deterministic checks: status, retrieval, citations, required and forbidden text, tool calls, review triggers, and validation. Results are reproducible. The mock model measures pipeline logic, not model quality.</p>
-      <div class="row"><button class="primary" id="eval-btn">Run evaluation suite</button><span id="eval-status" class="muted"></span></div>
+      <p class="muted">Ten cases with deterministic checks: status, retrieval, citations, required and forbidden text, tool calls, review triggers and validation. The mock model measures pipeline logic, not model quality.</p>
+      <div class="row"><button class="primary" id="eval-btn">Run evaluation suite</button><span id="eval-status" class="muted" aria-live="polite"></span></div>
     </div>
     <div id="eval-result"></div>
   </section>
@@ -138,25 +196,27 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:24px}
   <section id="view-history" class="hidden">
     <div class="card">
       <h2>Execution history</h2>
-      <p class="muted">Every query stored with its retrieval, tool calls, validation, and timings. Select a row to open it.</p>
-      <div style="overflow:auto"><table id="runs-table"></table></div>
+      <p class="muted">Every stored query. Select a row to open it, or filter by text.</p>
+      <input type="text" id="hist-filter" placeholder="Filter by query, status or source" aria-label="Filter history">
+      <div style="overflow:auto;margin-top:10px"><table id="runs-table"></table></div>
     </div>
     <div id="run-detail"></div>
   </section>
 
   <!-- SETTINGS -->
   <section id="view-settings" class="hidden">
-    <div class="card">
-      <h2>Model configuration</h2>
-      <div id="llm-config" class="muted">Loading…</div>
-      <p class="muted" style="margin-top:12px">This public deployment is read-only for model settings, so the model endpoint and key cannot be changed remotely. To use a live model, run the app locally and set it in Model Settings, or set the environment variables documented in the README.</p>
-    </div>
-    <div class="card">
-      <h2>Configuration</h2>
-      <div id="config" class="muted">Loading…</div>
-    </div>
+    <div class="card"><h2>Model</h2><div id="llm-config"><div class="skel"></div></div>
+      <p class="muted" style="margin-top:10px">The public deployment is read-only for model settings. To use a live model, run the app locally and set it in Model Settings.</p></div>
+    <div class="card"><h2>Guardrails and controls</h2>
+      <p class="muted">Each control is labelled. <span class="pill enforced">enforced</span> means it always applies. <span class="pill cfg">configurable per question</span> can be changed in Ask or AI Lab. <span class="pill off">not available</span> means the control is not built.</p>
+      <div style="overflow:auto"><table id="guard-table"></table></div></div>
+    <div class="card"><h2>Appearance and local preferences</h2>
+      <p class="muted">Appearance follows your operating system unless you choose Light or Dark. Your choice is stored in this browser only.</p>
+      <div class="row"><button class="secondary" id="reset-prefs">Reset local preferences</button></div></div>
+    <div class="card"><h2>Server configuration</h2><div id="config"><div class="skel"></div></div></div>
   </section>
 </main>
+<div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 <footer>RAAPID demonstration · synthetic data only · <a href="/docs" style="color:inherit">API docs</a></footer>
 
 <script>
@@ -165,6 +225,11 @@ const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pct = (v) => (v === null || v === undefined) ? "n/a" : Math.round(v * 100) + "%";
 const json = (v) => esc(JSON.stringify(v, null, 2));
+const short = (v) => { const s = typeof v === "string" ? v : JSON.stringify(v); return s.length > 160 ? s.slice(0, 157) + "…" : s; };
+const clampNum = (v, lo, hi, dflt) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt; };
+let serverConfig = {};
+let lastQuestion = "";
+let lastOptions = null;
 
 async function api(method, path, body) {
   const opts = { method, headers: {} };
@@ -172,13 +237,69 @@ async function api(method, path, body) {
   const res = await fetch(path, opts);
   const text = await res.text();
   let data; try { data = JSON.parse(text); } catch { data = text; }
-  if (!res.ok) throw new Error(typeof data === "object" && data.detail ? (Array.isArray(data.detail) ? data.detail.map(d => d.msg).join("; ") : data.detail) : `HTTP ${res.status}`);
+  if (!res.ok) {
+    const d = typeof data === "object" && data ? data.detail : null;
+    throw new Error(Array.isArray(d) ? d.map(x => x.msg).join("; ") : (d || `HTTP ${res.status}`));
+  }
   return data;
 }
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add("hidden"), 3200);
+}
+function skeleton(n = 3) { return Array.from({ length: n }, (_, i) => `<div class="skel" style="width:${100 - i * 12}%"></div>`).join(""); }
 
+// ---------------------------------------------------------------- theme
+const THEMES = ["system", "light", "dark"];
+function applyTheme(pref) {
+  const root = document.documentElement;
+  if (pref === "system") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", pref);
+  $("theme-btn").textContent = "Appearance: " + pref.charAt(0).toUpperCase() + pref.slice(1);
+}
+function currentTheme() { try { const v = localStorage.getItem("raapid-theme"); return THEMES.includes(v) ? v : "system"; } catch { return "system"; } }
+function setTheme(pref) { try { localStorage.setItem("raapid-theme", pref); } catch { /* storage unavailable: keep for this page only */ } applyTheme(pref); }
+$("theme-btn").onclick = () => { const next = THEMES[(THEMES.indexOf(currentTheme()) + 1) % THEMES.length]; setTheme(next); toast(`Appearance: ${next}`); };
+applyTheme(currentTheme());
+
+// ---------------------------------------------------------------- navigation
+const VIEWS = ["home","ask","retrieval","lab","docs","eval","history","settings"];
+function show(view) {
+  for (const v of VIEWS) $("view-" + v).classList.toggle("hidden", v !== view);
+  document.querySelectorAll("#nav button").forEach(b => { b.classList.toggle("on", b.dataset.view === view); b.setAttribute("aria-current", b.dataset.view === view ? "page" : "false"); });
+  if (view === "home") loadHome();
+  if (view === "docs") loadDocs();
+  if (view === "eval") loadEval();
+  if (view === "history") loadHistory();
+  if (view === "settings") loadSettings();
+  if (view === "lab") loadLabMode();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => show(b.dataset.view)));
+function askWith(question) { $("question").value = question; show("ask"); runAsk(); }
+
+// ---------------------------------------------------------------- health + config
+async function loadHealth() {
+  try {
+    const h = await api("GET", "/health");
+    $("health").textContent = `Online · ${h.documents} docs · ${h.indexed_chunks} chunks · ${h.mode === "mock" ? "mock model" : "live model"}`;
+    $("health").className = "pill pass";
+  } catch { $("health").textContent = "Offline"; $("health").className = "pill fail"; }
+}
+async function loadConfig() {
+  try {
+    serverConfig = await api("GET", "/config");
+    $("o-topk").value = serverConfig.top_k; $("o-thr").value = serverConfig.retrieval_threshold;
+    $("o-prompt").value = serverConfig.prompt_version; $("o-overlap").value = serverConfig.claim_overlap_threshold;
+    $("a-topk").value = serverConfig.top_k; $("a-thr").value = serverConfig.retrieval_threshold; $("a-prompt").value = serverConfig.prompt_version;
+    $("b-topk").value = 1; $("b-thr").value = serverConfig.retrieval_threshold;
+    renderFaultButtons();
+  } catch { /* defaults stay in the form */ }
+}
+
+// ---------------------------------------------------------------- home
 const REQUIREMENTS = [
   ["Ingest 5–10 synthetic documents (PDF/TXT)", "8 documents, one PDF with page references", "Documents · corpus/", "Met"],
-  ["Retrieve only from the ingested corpus", "Top-k with a relevance threshold; no model call when nothing qualifies", "app/retrieval.py · E08", "Met"],
+  ["Retrieve only from the ingested corpus", "Top-K with a relevance threshold; no model call when nothing qualifies", "app/retrieval.py · E08", "Met"],
   ["Answer strictly from context, with citations", "Claims cite chunk IDs; excerpts are verbatim stored sentences", "app/pipeline.py · E09", "Met"],
   ["Call an external tool in the reasoning loop", "lookup_icd10 with timeout, status and arguments recorded", "app/tools.py · E06", "Met"],
   ["Schema-enforced JSON output", "Strict models; unknown fields rejected", "app/models.py", "Met"],
@@ -196,6 +317,9 @@ const REQUIREMENTS = [
   ["Chunking strategy and PHI/PII notes", "Reasoned chunk size and overlap; redaction and oversight notes", "docs/ARCHITECTURE.md", "Met"],
   ["Task 2 written answers", "Debugging, RAG vs long context vs fine-tuning, cost, failure modes, evaluation, deployment", "docs/TASK2_RESPONSE.md", "Met"],
   ["Swappable LLM provider, no key in code", "Mock and OpenAI-compatible adapters; keys never stored in the repo", "app/llm/", "Met"],
+  ["Per-question configuration and AI Lab comparison", "Top-K, threshold, prompt version per query; side-by-side runs", "Ask · AI Lab", "Met"],
+  ["Retrieval inspector", "Shows the exact context and prompt the model would receive", "Retrieval", "Met"],
+  ["Human review workflow", "Append-only decisions; original AI output preserved", "Ask (review panel)", "Met (local, not compliant approval)"],
   ["Live demo and 5–10 minute video", "Scripted demo; recording still to do", "docs/DEMO_SCRIPT.md", "Script ready"],
 ];
 const SAMPLES = [
@@ -204,35 +328,11 @@ const SAMPLES = [
   ["See a refusal", "What is the eGFR for MRN SYN-999999?"],
   ["See a conflict flagged", "Within how many days must follow-up occur after a positive depression screening?"],
 ];
-
-// ---------------------------------------------------------------- navigation
-function show(view) {
-  for (const v of ["home","ask","docs","eval","history","settings"]) $("view-" + v).classList.toggle("hidden", v !== view);
-  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
-  if (view === "docs") loadDocs();
-  if (view === "eval") loadEval();
-  if (view === "history") loadHistory();
-  if (view === "settings") loadSettings();
-  if (view === "home") loadHome();
-  window.scrollTo(0, 0);
-}
-document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => show(b.dataset.view)));
-
-function askWith(question) { $("question").value = question; show("ask"); runAsk(); }
-
-// ---------------------------------------------------------------- health + home
-async function loadHealth() {
-  try {
-    const h = await api("GET", "/health");
-    $("health").textContent = `Online · ${h.documents} docs · ${h.indexed_chunks} chunks · ${h.mode === "mock" ? "mock model" : "live model"}`;
-    $("health").className = "pill pass";
-  } catch { $("health").textContent = "Offline"; $("health").className = "pill fail"; }
-}
 function loadHome() {
-  $("home-samples").innerHTML = SAMPLES.map(([label, q], i) => `<button class="secondary" data-s="${i}">${esc(label)}</button>`).join("");
+  $("home-samples").innerHTML = SAMPLES.map(([label], i) => `<button class="secondary" data-s="${i}">${esc(label)}</button>`).join("");
   document.querySelectorAll("#home-samples button").forEach(b => b.onclick = () => askWith(SAMPLES[+b.dataset.s][1]));
   $("req-table").innerHTML = `<tr><th>Requirement</th><th>How it is met</th><th>Evidence</th><th>Status</th></tr>` +
-    REQUIREMENTS.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="muted">${esc(r[2])}</td><td><span class="pill ${r[3].startsWith("Met") ? "Met" : ""}">${esc(r[3])}</span></td></tr>`).join("");
+    REQUIREMENTS.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="muted">${esc(r[2])}</td><td><span class="pill ${r[3].startsWith("Met") ? "pass" : ""}">${esc(r[3])}</span></td></tr>`).join("");
   api("GET", "/evaluations/latest").then(report => {
     const a = report.deterministic;
     $("home-perf").innerHTML = `<div class="grid">
@@ -248,21 +348,33 @@ function loadHome() {
   }).catch(() => { $("home-perf").textContent = "No evaluation has been run yet. Open Evaluation and run the suite."; });
 }
 
-// ---------------------------------------------------------------- ask
+// ---------------------------------------------------------------- ask + options
 async function loadExamples() {
   try {
     const ex = await api("GET", "/examples");
     $("example").innerHTML = `<option value="">— choose an example, or type your own question —</option>` +
       ex.map((e, i) => `<option value="${i}">${esc(e.id)} · ${esc(e.category.replace(/_/g, " "))}</option>`).join("");
     $("example").onchange = () => { const e = ex[+$("example").value]; if (e) $("question").value = e.query; };
-  } catch { /* examples are optional */ }
+  } catch { /* optional */ }
 }
-function renderResponse(r, heading, target = "ask-result") {
+function readOptions() {
+  const o = {
+    top_k: Math.round(clampNum($("o-topk").value, 1, 10, 4)),
+    retrieval_threshold: clampNum($("o-thr").value, 0, 1, 0.12),
+    prompt_version: $("o-prompt").value === "v1" ? "v1" : "v2",
+    claim_overlap_threshold: clampNum($("o-overlap").value, 0.2, 0.9, 0.5),
+  };
+  return o;
+}
+function optionsSummary(o) { return `Top-K ${o.top_k} · threshold ${o.retrieval_threshold} · prompt ${o.prompt_version} · overlap ${o.claim_overlap_threshold}`; }
+
+function renderResponse(r, heading, target) {
   const statusCls = r.status === "answered" ? "ok" : r.status === "error" ? "err" : "warn";
   const statusText = r.status === "answered" ? "Supported answer" : r.status === "error" ? "Controlled error: no answer" : "Insufficient evidence: refused";
-  let html = `<div class="card"><h2>${esc(heading)}</h2>
+  const reviewable = r.status !== "error";
+  let html = `<div class="card" data-run="${esc(r.query_id)}"><h2>${esc(heading)}</h2>
     <div class="banner ${statusCls}"><strong>${statusText}</strong>${r.error ? ` · ${esc(r.error_code)}: ${esc(r.error)}` : ""}</div>
-    <div class="muted">Query ${esc(r.query_id)} · ${r.is_mock ? "mock model (deterministic, not model performance)" : esc(r.model)} · prompt ${esc(r.prompt_version)} · ${esc(r.created_at)}</div>`;
+    <div class="muted">Query ${esc(r.query_id)} · ${r.is_mock ? "mock model (deterministic, not model performance)" : esc(r.model)} · ${esc(optionsSummary(r.run_options && Object.keys(r.run_options).length ? { top_k: r.run_options.top_k ?? serverConfig.top_k, retrieval_threshold: r.run_options.retrieval_threshold ?? serverConfig.retrieval_threshold, prompt_version: r.prompt_version, claim_overlap_threshold: r.run_options.claim_overlap_threshold ?? serverConfig.claim_overlap_threshold } : { top_k: serverConfig.top_k, retrieval_threshold: serverConfig.retrieval_threshold, prompt_version: r.prompt_version, claim_overlap_threshold: serverConfig.claim_overlap_threshold }))} · ${esc(r.created_at)}</div>`;
 
   html += `<h3>1 · Retrieved evidence</h3>`;
   if (!r.retrieval.length) html += `<p class="muted">No passage met the relevance threshold, so no model call was made.</p>`;
@@ -281,9 +393,7 @@ function renderResponse(r, heading, target = "ask-result") {
     html += `<h3>Claims</h3><table><tr><th>Claim</th><th>Kind</th><th>Citations</th><th>Grounded</th></tr>` + r.claims.map(c =>
       `<tr><td>${esc(c.text)}</td><td>${esc(c.kind)}</td><td>${esc(c.citation_markers.join(", ") || "–")}</td><td><span class="pill ${c.supported ? "pass" : "fail"}">${c.supported ? "yes" : "dropped"}</span></td></tr>`).join("") + `</table>`;
   }
-  if (r.missing_information.length) {
-    html += `<h3>Missing information</h3><ul>` + r.missing_information.map(m => `<li>${esc(m)}</li>`).join("") + `</ul>`;
-  }
+  if (r.missing_information.length) html += `<h3>Missing information</h3><ul>` + r.missing_information.map(m => `<li>${esc(m)}</li>`).join("") + `</ul>`;
   html += `</div>`;
 
   html += `<div class="card"><h2>Answer inspector</h2><div class="grid">
@@ -293,37 +403,232 @@ function renderResponse(r, heading, target = "ask-result") {
     <div class="metric"><div class="k">Human review</div><div class="v">${r.human_review_required ? "required" : "no"}</div></div></div>
     <p class="muted" style="margin-top:10px">${esc(r.confidence_basis)}</p>
     <p><strong>Review reasons:</strong> ${esc(r.review_reasons.join(", ") || "none")}</p>
+    <h3>Execution timeline</h3>
+    <ol class="timeline">${r.trace.map(e => `<li><div class="t">${esc(e.stage)} <span class="muted">${esc(e.ts.slice(11, 23))}</span></div><div class="d">${esc(short(e.detail))}</div></li>`).join("")}</ol>
     <details><summary>Tool calls (${r.tool_calls.length})</summary>${r.tool_calls.length ? `<pre>${json(r.tool_calls)}</pre>` : `<p class="muted">No tool was called for this query.</p>`}</details>
     <details><summary>Validation report</summary><pre>${json(r.validation)}</pre></details>
     <details><summary>Latency by stage (ms)</summary><pre>${json(r.latency_ms)}</pre></details>
-    <details><summary>Trace</summary><pre>${json(r.trace)}</pre></details>
+    <details><summary>Raw response (JSON)</summary><pre>${json(r)}</pre></details>
+    <div class="row" style="margin-top:10px"><button class="secondary" data-export="${esc(r.query_id)}">Download JSON</button></div>
     <p class="muted">${esc(r.disclaimer)}</p></div>`;
-  $(target).innerHTML = html;
+
+  if (reviewable) html += reviewPanel(r);
+  const node = document.createElement("div");
+  node.innerHTML = html;
+  if (target === "prepend") { const el = $(target === "prepend" ? "attempts" : ""); el.prepend(node); }
+  else $(target).replaceChildren(node);
+  bindCardActions(node, r);
 }
-async function runAsk() {
+function reviewPanel(r) {
+  const reviews = r.reviews || [];
+  const log = reviews.length ? `<ol class="timeline">${reviews.map(x => `<li><div class="t">${esc(x.decision.replace(/_/g, " "))} <span class="muted">${esc(x.at)}</span></div><div class="d">${esc(x.notes || "no notes")} · ${esc(x.reviewer)}</div></li>`).join("")}</ol>` : `<p class="muted">No reviewer decision yet. The AI output above is unchanged by any review.</p>`;
+  return `<div class="card" data-review="${esc(r.query_id)}"><h2>Human review</h2>
+    <p class="muted">Record your decision. Decisions are appended to a log. The original answer, citations and validation are never edited.</p>
+    <textarea data-notes aria-label="Reviewer notes" placeholder="Optional notes, e.g. which claim needs correction"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="secondary" data-decision="approved">Approve</button>
+      <button class="secondary" data-decision="needs_correction">Needs correction</button>
+      <button class="secondary" data-decision="insufficient_evidence">Evidence insufficient</button>
+      <button class="danger" data-decision="rejected">Reject</button>
+    </div>
+    <h3>Decision log</h3>${log}</div>`;
+}
+function bindCardActions(node, r) {
+  node.querySelectorAll("[data-export]").forEach(b => b.onclick = () => downloadJson(r, `raapid-run-${r.query_id}.json`));
+  node.querySelectorAll("[data-decision]").forEach(b => b.onclick = async () => {
+    const notes = node.querySelector("[data-notes]").value;
+    try {
+      const updated = await api("POST", `/runs/${encodeURIComponent(r.query_id)}/review`, { decision: b.dataset.decision, notes });
+      toast("Decision recorded. The AI output is unchanged.");
+      const fresh = await api("GET", `/runs/${encodeURIComponent(r.query_id)}`);
+      const panel = node.querySelector("[data-review]");
+      const wrap = document.createElement("div"); wrap.innerHTML = reviewPanel(fresh); panel.replaceWith(wrap.firstElementChild);
+      bindCardActions(node, fresh);
+      void updated;
+    } catch (e) { toast(e.message); }
+  });
+}
+function downloadJson(obj, name) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
+function setAskBusy(on, msg) { $("ask-btn").disabled = on; $("ask-status").textContent = msg || ""; $("retry-btn").disabled = on || !lastOptions; }
+async function runAsk(options, faults, label) {
   const q = $("question").value.trim();
-  if (q.length < 3) { $("ask-status").textContent = "Enter a question of at least 3 characters."; return; }
-  $("ask-btn").disabled = true; $("ask-status").textContent = "Retrieving evidence and generating a grounded answer…";
+  if (q.length < 3) { toast("Enter a question of at least 3 characters."); return; }
+  const opts = options || readOptions();
+  lastQuestion = q; lastOptions = opts;
+  setAskBusy(true, "Retrieving evidence and generating a grounded answer…");
+  $("attempts").insertAdjacentHTML("afterbegin", `<div class="card skel-card" id="pending"><div class="skel"></div><div class="skel" style="width:60%"></div></div>`);
   try {
-    const r = await api("POST", "/query", { query: q });
-    renderResponse(r, "Latest result");
+    const body = { query: q, options: opts };
+    if (faults) body.faults = faults;
+    const r = await api("POST", "/query", body);
+    $("pending").remove();
+    const n = document.querySelectorAll("#attempts [data-run]").length + 1;
+    renderResponse(r, `${label || "Attempt"} ${n} · ${optionsSummary(opts)}`, "prepend");
     $("ask-status").textContent = `Done in ${r.total_latency_ms} ms.`;
-  } catch (e) { $("ask-result").innerHTML = `<div class="banner err">${esc(e.message)}</div>`; $("ask-status").textContent = ""; }
-  finally { $("ask-btn").disabled = false; }
+  } catch (e) {
+    $("pending")?.remove();
+    $("attempts").insertAdjacentHTML("afterbegin", `<div class="banner err">${esc(e.message)}</div>`);
+    $("ask-status").textContent = "";
+  } finally { setAskBusy(false, $("ask-status").textContent); $("retry-btn").disabled = !lastOptions; }
 }
-$("ask-btn").onclick = runAsk;
+function runAskWrapper() { return runAsk(); }
+$("ask-btn").onclick = runAskWrapper;
+$("retry-btn").onclick = () => { if (lastOptions) runAsk(lastOptions, null, "Retry"); };
 $("question").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) runAsk(); });
 
-// ---------------------------------------------------------------- documents
+const FAULTS = {
+  malformed_json: ["Malformed JSON once", "Repair path: one repair call, then the answer is validated"],
+  unexpected_field: ["Schema-violating field", "Strict schema rejects the extra field and repairs once"],
+  rate_limit: ["Provider rate limit", "Controlled error llm_rate_limited, no answer produced"],
+  tool_delay_s: ["Tool slower than timeout", "Controlled error tool_timeout, no partial answer"],
+};
+function renderFaultButtons() {
+  const enabled = !!serverConfig.allow_fault_injection;
+  $("fault-buttons").innerHTML = Object.entries(FAULTS).map(([k, [label, expect]]) =>
+    `<button class="secondary" data-fault="${k}" ${enabled ? "" : "disabled"} title="${esc(expect)}">${esc(label)}</button>`).join("") +
+    (enabled ? "" : `<p class="muted" style="width:100%">Fault injection is disabled on this server (ALLOW_FAULT_INJECTION=false).</p>`);
+  document.querySelectorAll("[data-fault]").forEach(b => b.onclick = async () => {
+    const k = b.dataset.fault;
+    if (!$("question").value.trim()) { toast("Enter or choose a question first."); return; }
+    const faults = { [k]: k === "tool_delay_s" ? 3.0 : 1 };
+    await runAsk(readOptions(), faults, `Break test (${FAULTS[k][0]})`);
+    const last = document.querySelector("#attempts [data-run]");
+    $("fault-result").innerHTML = `<div class="banner warn">Expected: ${esc(FAULTS[k][1])}. See the attempt above for what happened.</div>`;
+    void last;
+  });
+}
+
+// ---------------------------------------------------------------- retrieval inspector
+$("insp-btn").onclick = async () => {
+  const q = $("insp-q").value.trim();
+  if (q.length < 3) { toast("Enter a query of at least 3 characters."); return; }
+  $("insp-status").textContent = "Inspecting…";
+  try {
+    const v = await api("POST", "/retrieval/inspect", { query: q });
+    $("insp-status").textContent = "";
+    const maxScore = Math.max(0.0001, ...v.retrieved.map(r => r.score), v.retrieval_threshold);
+    const bar = (s) => `<div class="bar" aria-hidden="true"><i style="width:${Math.round(Math.min(1, s / maxScore) * 100)}%"></i></div>`;
+    $("insp-result").innerHTML = `<div class="card"><div class="grid">
+        <div class="metric"><div class="k">Top-K</div><div class="v">${v.top_k}</div></div>
+        <div class="metric"><div class="k">Threshold</div><div class="v">${v.retrieval_threshold}</div></div>
+        <div class="metric"><div class="k">Top score</div><div class="v">${v.top_score}</div></div>
+        <div class="metric"><div class="k">Below threshold</div><div class="v">${v.candidates_below_threshold}</div></div>
+      </div>
+      <p style="margin-top:12px"><span class="pill ${v.would_call_model ? "pass" : "fail"}">${v.would_call_model ? "Would call the model" : "Would refuse without calling the model"}</span>
+        ${v.missing_identifiers.length ? ` <span class="pill fail">Unknown identifier: ${esc(v.missing_identifiers.join(", "))}</span>` : ""}
+        ${v.ambiguous ? ` <span class="pill cfg">Flagged for review: ambiguity</span>` : ""}</p>
+      ${v.ambiguity_detail ? `<p class="muted">${esc(v.ambiguity_detail)}</p>` : ""}
+      <h3>Ranked evidence</h3>
+      ${v.retrieved.length ? v.retrieved.map(r => `<div style="margin:8px 0"><strong>${esc(r.doc_name)}</strong> <span class="muted">${esc(r.chunk_id)}${r.page ? " · page " + r.page : ""} · score ${r.score}</span>${bar(r.score)}</div>`).join("") : `<p class="muted">Nothing met the threshold.</p>`}
+      <h3>What the model receives</h3>
+      ${v.context.map(c => `<details><summary>${esc(c.chunk_id)} · ${esc(c.doc_name)}${c.removed_sentences.length ? ` · ${c.removed_sentences.length} instruction-like sentence(s) removed` : ""}</summary>
+        <p>${esc(c.text_sent_to_model)}</p>
+        ${c.removed_sentences.length ? `<p class="muted">Removed before the model saw it:</p>${c.removed_sentences.map(s => `<p><mark>${esc(s)}</mark></p>`).join("")}` : ""}</details>`).join("") || `<p class="muted">No evidence would be sent.</p>`}
+      <details><summary>System prompt (${esc(v.prompt_version)})</summary><pre>${esc(v.system_prompt)}</pre></details>
+      <details><summary>User message (evidence and question)</summary><pre>${esc(v.user_message)}</pre></details>
+    </div>`;
+  } catch (e) { $("insp-status").textContent = ""; $("insp-result").innerHTML = `<div class="banner err">${esc(e.message)}</div>`; }
+};
+
+// ---------------------------------------------------------------- AI Lab
+async function loadLabMode() {
+  $("lab-mode").innerHTML = serverConfig.is_mock !== false
+    ? `<div class="banner warn">Mock model in use. Retrieval differences change the evidence and the answer. Prompt version has no effect in mock mode.</div>` : "";
+}
+function labConfig(p) {
+  return { top_k: Math.round(clampNum($(p + "-topk").value, 1, 10, 4)), retrieval_threshold: clampNum($(p + "-thr").value, 0, 1, 0.12), prompt_version: $(p + "-prompt").value === "v1" ? "v1" : "v2" };
+}
+$("lab-btn").onclick = async () => {
+  const q = $("lab-q").value.trim();
+  if (q.length < 3) { toast("Enter a question of at least 3 characters."); return; }
+  const A = labConfig("a"), B = labConfig("b");
+  $("lab-btn").disabled = true; $("lab-status").textContent = "Running both configurations…";
+  $("lab-result").innerHTML = `<div class="two"><div class="card">${skeleton()}</div><div class="card">${skeleton()}</div></div>`;
+  try {
+    const [ra, rb] = await Promise.all([api("POST", "/query", { query: q, options: A }), api("POST", "/query", { query: q, options: B })]);
+    const ids = (r) => r.retrieval.map(x => x.chunk_id);
+    const same = JSON.stringify(ids(ra)) === JSON.stringify(ids(rb));
+    const col = (name, r, cfg) => `<div class="card"><h2>${name}</h2>
+      <div class="muted">${esc(optionsSummary(cfg))}</div>
+      <p><span class="pill ${r.status === "answered" ? "pass" : r.status === "error" ? "fail" : "cfg"}">${esc(r.status)}</span> <span class="muted">${esc(r.error_code || "")}</span></p>
+      <p>${esc(r.answer || "(no answer)")}</p>
+      <table><tr><th>Evidence chunks</th><td>${r.retrieval.length}</td></tr>
+        <tr><th>Cited</th><td>${r.citations.length}</td></tr>
+        <tr><th>Claims kept</th><td>${r.claims.filter(c => c.supported).length} of ${r.claims.length}</td></tr>
+        <tr><th>Latency (ms)</th><td>${r.total_latency_ms}</td></tr>
+        <tr><th>Review reasons</th><td>${esc(r.review_reasons.join(", ") || "none")}</td></tr></table>
+      <details><summary>Chunks retrieved</summary>${r.retrieval.map(x => `<p class="muted">${esc(x.chunk_id)} · ${esc(x.doc_name)} · score ${x.score}</p>`).join("") || "<p class='muted'>none</p>"}</details></div>`;
+    $("lab-result").innerHTML = `<div class="card"><h2>Comparison</h2>
+        <p>${same ? "Both configurations retrieved the same chunks in the same order." : "The configurations retrieved different evidence. This is what changes the answer."}</p>
+        <p class="muted">Config A and B ran in parallel. Each result is stored in History.</p></div>
+      <div class="two">${col("Configuration A", ra, A)}${col("Configuration B", rb, B)}</div>`;
+    $("lab-status").textContent = "Done.";
+  } catch (e) { $("lab-result").innerHTML = `<div class="banner err">${esc(e.message)}</div>`; $("lab-status").textContent = ""; }
+  finally { $("lab-btn").disabled = false; }
+};
+
+// ---------------------------------------------------------------- documents: multi-file queue
+const queue = [];
+function renderQueue() {
+  if (!queue.length) { $("queue").innerHTML = ""; return; }
+  $("queue").innerHTML = `<table><tr><th>File</th><th>Status</th><th></th></tr>` + queue.map((item, i) => `
+    <tr><td>${esc(item.name)}<div class="muted">${(item.size / 1024).toFixed(0)} KB</div></td>
+    <td><span class="pill ${item.state === "ingested" ? "pass" : item.state === "failed" ? "fail" : ""}">${esc(item.state)}</span>
+      ${item.state === "uploading" ? `<div class="bar" aria-hidden="true"><i style="width:60%"></i></div>` : ""}
+      ${item.error ? `<div class="muted">${esc(item.error)}</div>` : ""}</td>
+    <td>${item.state === "failed" ? `<button class="secondary" data-retry="${i}">Retry</button>` : ""}</td></tr>`).join("") + `</table>`;
+  document.querySelectorAll("[data-retry]").forEach(b => b.onclick = () => ingestItem(+b.dataset.retry));
+}
+async function ingestItem(i) {
+  const item = queue[i];
+  item.state = "uploading"; item.error = ""; renderQueue();
+  const fd = new FormData(); fd.append("file", item.file);
+  try {
+    const r = await fetch("/documents", { method: "POST", body: fd }); const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(body.detail || "Ingestion failed");
+    item.state = "ingested"; item.error = `${body.chunk_count} chunks`;
+  } catch (e) { item.state = "failed"; item.error = e.message; }
+  renderQueue(); loadDocs(); loadHealth();
+}
+function addFiles(files) {
+  for (const f of files) {
+    if (!/\.(pdf|txt)$/i.test(f.name)) { queue.push({ name: f.name, size: f.size, file: f, state: "failed", error: "Only PDF and TXT files are supported" }); continue; }
+    queue.push({ name: f.name, size: f.size, file: f, state: "queued", error: "" });
+  }
+  renderQueue();
+  queue.forEach((item, i) => { if (item.state === "queued") ingestItem(i); });
+}
+const drop = $("drop");
+drop.onclick = () => $("upload").click();
+drop.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("upload").click(); } };
+drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); addFiles(e.dataTransfer.files); });
+$("upload").onchange = (e) => { addFiles(e.target.files); e.target.value = ""; };
+$("sample-btn").onclick = async () => {
+  try { const r = await api("POST", "/corpus/sample"); toast(`Loaded ${r.count} sample documents.`); loadDocs(); loadHealth(); }
+  catch (e) { toast(e.message); }
+};
 async function loadDocs() {
   try {
     const docs = await api("GET", "/documents");
-    if (!docs.length) { $("docs-table").innerHTML = `<tr><td class="muted">The library is empty. Load the sample corpus or upload a document.</td></tr>`; return; }
-    $("docs-table").innerHTML = `<tr><th>Document</th><th>Type</th><th>Status</th><th>Pages</th><th>Chunks</th><th>Metadata</th></tr>` +
+    if (!docs.length) { $("docs-table").innerHTML = `<tr><td class="muted">The library is empty. Upload documents or load the sample corpus.</td></tr>`; return; }
+    $("docs-table").innerHTML = `<tr><th>Document</th><th>Type</th><th>Status</th><th>Pages</th><th>Chunks</th><th>Metadata</th><th></th></tr>` +
       docs.map(d => `<tr class="click" data-id="${esc(d.doc_id)}"><td>${esc(d.name)}</td><td>${esc(d.file_type.toUpperCase())}</td>
         <td><span class="pill ${d.status === "ingested" ? "pass" : "fail"}">${esc(d.status)}</span>${d.error ? `<div class="muted">${esc(d.error)}</div>` : ""}</td>
-        <td>${d.pages}</td><td>${d.chunk_count}</td><td class="muted">${esc(Object.entries(d.metadata).slice(0, 3).map(([k, v]) => k + ": " + v).join("; "))}</td></tr>`).join("");
-    document.querySelectorAll("#docs-table tr.click").forEach(tr => tr.onclick = () => openDoc(tr.dataset.id));
+        <td>${d.pages}</td><td>${d.chunk_count}</td><td class="muted">${esc(Object.entries(d.metadata).slice(0, 3).map(([k, v]) => k + ": " + v).join("; "))}</td>
+        <td><button class="danger" data-del="${esc(d.doc_id)}" data-name="${esc(d.name)}">Delete</button></td></tr>`).join("");
+    document.querySelectorAll("#docs-table tr.click").forEach(tr => tr.onclick = (e) => { if (!e.target.dataset.del) openDoc(tr.dataset.id); });
+    document.querySelectorAll("[data-del]").forEach(b => b.onclick = async (e) => {
+      e.stopPropagation();
+      if (!confirm(`Delete "${b.dataset.name}" from the library? It can be re-uploaded at any time.`)) return;
+      try { await api("DELETE", "/documents/" + encodeURIComponent(b.dataset.del)); toast("Document deleted."); $("doc-detail").innerHTML = ""; loadDocs(); loadHealth(); }
+      catch (err) { toast(err.message); }
+    });
   } catch (e) { $("docs-table").innerHTML = `<tr><td class="err">${esc(e.message)}</td></tr>`; }
 }
 async function openDoc(id) {
@@ -332,21 +637,6 @@ async function openDoc(id) {
     <details open><summary>Metadata</summary><pre>${json(d.document.metadata)}</pre></details>
     ${d.chunks.map(c => `<details><summary>${esc(c.chunk_id)} · ${c.page ? "page " + c.page : "text"} · ${c.text.length} chars</summary><p>${esc(c.text)}</p></details>`).join("")}</div>`;
 }
-$("upload-btn").onclick = async () => {
-  const f = $("upload").files[0];
-  if (!f) { $("upload-msg").textContent = "Choose a PDF or TXT file first."; return; }
-  const fd = new FormData(); fd.append("file", f);
-  $("upload-msg").textContent = "Ingesting…";
-  try { const r = await fetch("/documents", { method: "POST", body: fd }); const body = await r.json();
-    if (!r.ok) throw new Error(body.detail || "Ingestion failed");
-    $("upload-msg").textContent = `Ingested ${body.name}: ${body.chunk_count} chunks.`; loadDocs(); loadHealth();
-  } catch (e) { $("upload-msg").textContent = e.message; }
-};
-$("sample-btn").onclick = async () => {
-  $("upload-msg").textContent = "Loading sample corpus…";
-  try { const r = await api("POST", "/corpus/sample"); $("upload-msg").textContent = `Loaded ${r.count} sample documents.`; loadDocs(); loadHealth(); }
-  catch (e) { $("upload-msg").textContent = e.message; }
-};
 
 // ---------------------------------------------------------------- evaluation
 function renderEval(report) {
@@ -381,21 +671,42 @@ $("eval-btn").onclick = async () => {
 };
 
 // ---------------------------------------------------------------- history
-async function loadHistory() {
-  try {
-    const runs = await api("GET", "/runs?limit=100");
-    if (!runs.length) { $("runs-table").innerHTML = `<tr><td class="muted">No queries have been run yet.</td></tr>`; return; }
-    $("runs-table").innerHTML = `<tr><th>Time (UTC)</th><th>Source</th><th>Query</th><th>Status</th><th>Validation</th><th>Latency (ms)</th></tr>` +
-      runs.map(r => `<tr class="click" data-id="${esc(r.run_id)}"><td>${esc(r.created_at)}</td><td>${esc(r.source)}</td><td>${esc(r.query)}</td><td>${esc(r.status)}</td><td>${esc(r.validation_status)}</td><td>${r.total_latency_ms}</td></tr>`).join("");
-    document.querySelectorAll("#runs-table tr.click").forEach(tr => tr.onclick = async () => {
-      const r = await api("GET", "/runs/" + encodeURIComponent(tr.dataset.id));
-      renderResponse(r, "Run " + r.query_id, "run-detail");
-      $("run-detail").scrollIntoView({ behavior: "smooth" });
-    });
-  } catch (e) { $("runs-table").innerHTML = `<tr><td class="err">${esc(e.message)}</td></tr>`; }
+let runsCache = [];
+function renderRuns() {
+  const f = $("hist-filter").value.trim().toLowerCase();
+  const rows = runsCache.filter(r => !f || [r.query, r.status, r.source, r.validation_status].join(" ").toLowerCase().includes(f));
+  if (!rows.length) { $("runs-table").innerHTML = `<tr><td class="muted">${runsCache.length ? "No runs match the filter." : "No queries have been run yet."}</td></tr>`; return; }
+  $("runs-table").innerHTML = `<tr><th>Time (UTC)</th><th>Source</th><th>Query</th><th>Status</th><th>Validation</th><th>Latency (ms)</th></tr>` +
+    rows.map(r => `<tr class="click" data-id="${esc(r.run_id)}"><td>${esc(r.created_at)}</td><td>${esc(r.source)}</td><td>${esc(r.query)}</td><td>${esc(r.status)}</td><td>${esc(r.validation_status)}</td><td>${r.total_latency_ms}</td></tr>`).join("");
+  document.querySelectorAll("#runs-table tr.click").forEach(tr => tr.onclick = async () => {
+    const r = await api("GET", "/runs/" + encodeURIComponent(tr.dataset.id));
+    renderResponse(r, "Run " + r.query_id, "run-detail");
+    $("run-detail").scrollIntoView({ behavior: "smooth" });
+  });
 }
+async function loadHistory() {
+  try { runsCache = await api("GET", "/runs?limit=200"); renderRuns(); }
+  catch (e) { $("runs-table").innerHTML = `<tr><td class="err">${esc(e.message)}</td></tr>`; }
+}
+$("hist-filter").addEventListener("input", renderRuns);
 
 // ---------------------------------------------------------------- settings
+const GUARDRAILS = [
+  ["Evidence-only generation", "enforced", "Claims must come from retrieved passages; the model never answers from memory."],
+  ["Citation enforcement", "enforced", "Every claim needs a chunk ID that exists and contains its numbers, codes and wording."],
+  ["Empty-retrieval refusal", "enforced", "No passage above threshold means no model call and an explicit refusal."],
+  ["Unknown-patient guard", "enforced", "A query naming an identifier not in the corpus is refused."],
+  ["Prompt-injection removal", "enforced", "Instruction-like sentences are removed from evidence before the model sees it."],
+  ["Schema validation and one repair", "enforced", "Malformed or extra-field output is rejected and repaired once, then reported."],
+  ["Tool-result is not evidence", "enforced", "A code found only in tool output is dropped from the answer."],
+  ["Human review on every answer", "enforced", "Every response is flagged for review; decisions are logged and never overwrite the AI output."],
+  ["Retrieval threshold, Top-K, prompt version", "cfg", "Set per question in Ask and AI Lab."],
+  ["Claim overlap threshold", "cfg", "Set per question in Ask (0.2–0.9)."],
+  ["PII redaction in stored history", "enforced", "Regex redaction of MRN, SSN, phone, email, DOB and record IDs (demonstration-grade)."],
+  ["Per-user access control", "off", "Not built. The API and UI have no authentication of their own."],
+  ["Rate limiting and quotas", "off", "Not built. Provider 429s are handled by retry only."],
+  ["Automatic clinical or payer submission", "off", "Not built, and deliberately not supported."],
+];
 async function loadSettings() {
   try {
     const c = await api("GET", "/llm/config");
@@ -403,12 +714,22 @@ async function loadSettings() {
       <tr><th>Model</th><td>${esc(c.model)}</td></tr><tr><th>Key set</th><td>${c.api_key_set ? "yes (…" + esc(c.api_key_hint.slice(-4)) + ")" : "no"}</td></tr>
       <tr><th>Source</th><td>${esc(c.source)}</td></tr></table>`;
   } catch (e) { $("llm-config").textContent = e.message; }
-  try { const cfg = await api("GET", "/config"); $("config").innerHTML = `<pre>${json(cfg)}</pre>`; }
+  $("guard-table").innerHTML = `<tr><th>Control</th><th>Status</th><th>What it does</th></tr>` +
+    GUARDRAILS.map(([name, status, what]) => {
+      const label = status === "enforced" ? "enforced" : status === "cfg" ? "configurable per question" : "not available";
+      return `<tr><td>${esc(name)}</td><td><span class="pill ${status}">${esc(label)}</span></td><td class="muted">${esc(what)}</td></tr>`;
+    }).join("");
+  try { $("config").innerHTML = `<pre>${json(await api("GET", "/config"))}</pre>`; }
   catch (e) { $("config").textContent = e.message; }
 }
+$("reset-prefs").onclick = () => {
+  try { localStorage.removeItem("raapid-theme"); } catch { /* ignore */ }
+  applyTheme("system"); loadConfig(); toast("Local preferences reset to defaults.");
+};
 
 // ---------------------------------------------------------------- start
-loadHealth(); loadExamples(); loadHome();
+document.addEventListener("keydown", (e) => { if (e.key === "/" && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); show("ask"); $("question").focus(); } });
+loadHealth(); loadConfig(); loadExamples(); loadHome();
 </script>
 </body>
 </html>

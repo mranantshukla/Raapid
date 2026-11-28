@@ -24,6 +24,8 @@ It runs fully offline by default, using a deterministic **mock LLM**. Every mock
 ![Answer inspector](docs/screenshots/03-inspector-tools.png)
 ![Evaluation dashboard](docs/screenshots/05-evaluation.png)
 
+Feature status, with what is built and what is not, is in [docs/FEATURE_TRACKER.md](docs/FEATURE_TRACKER.md).
+
 For a reviewer-oriented summary with measured results and known limitations, see [docs/RECRUITER_OVERVIEW.md](docs/RECRUITER_OVERVIEW.md).
 
 ## Online

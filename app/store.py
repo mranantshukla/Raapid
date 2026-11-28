@@ -59,6 +59,9 @@ class Store:
     # ------------------------------------------------------------------ documents
     def save_document(self, record: DocumentRecord, chunks: list[Chunk]) -> None:
         with self._lock, self._conn:
+            # Re-ingesting the same document replaces its chunks. SQLite does not cascade without a PRAGMA,
+            # so the old chunks are removed explicitly before the new ones are inserted.
+            self._conn.execute("DELETE FROM chunks WHERE doc_id = ?", (record.doc_id,))
             self._conn.execute("DELETE FROM documents WHERE doc_id = ?", (record.doc_id,))
             self._conn.execute(
                 """INSERT INTO documents (doc_id, name, file_type, pages, chunk_count, char_count, status, error,
@@ -137,6 +140,13 @@ class Store:
                 (limit,),
             ).fetchall()
         return [dict(r) for r in rows]
+
+    def update_run_payload(self, run_id: str, payload: dict[str, Any]) -> bool:
+        """Replace the stored payload only for review metadata; callers must not change AI output fields."""
+        with self._lock, self._conn:
+            cur = self._conn.execute("UPDATE runs SET payload_json = ? WHERE run_id = ?",
+                                     (json.dumps(payload, default=str), run_id))
+        return cur.rowcount > 0
 
     def get_run(self, run_id: str) -> dict[str, Any] | None:
         with self._lock:

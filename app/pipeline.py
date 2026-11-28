@@ -99,6 +99,40 @@ class QueryPipeline:
         self._corpus_texts = corpus_texts
 
     # ------------------------------------------------------------------ public
+    def inspect(self, query: str) -> dict[str, Any]:
+        """Show exactly what the model would receive for this query. Never calls the model and is not stored."""
+        raw = query.strip()
+        identifiers = extract_identifiers(raw)
+        missing_ids = identifier_missing(identifiers, self._corpus_texts())
+        outcome = self.index.search(raw, k=self.settings.top_k, threshold=self.settings.retrieval_threshold,
+                                    ambiguity_margin=self.settings.ambiguity_margin)
+        context: list[dict[str, Any]] = []
+        evidence: list[tuple[str, str, int | None, str]] = []
+        for result in outcome.results:
+            clean, removed = sanitize_for_model(result.text)
+            context.append({"chunk_id": result.chunk_id, "doc_name": result.doc_name, "page": result.page,
+                            "text_sent_to_model": clean, "removed_sentences": removed})
+            evidence.append((result.chunk_id, result.doc_name, result.page, clean))
+        query_for_model = redact_phi(raw)[0] if self.settings.redact_logs else raw
+        return {
+            "query": raw,
+            "prompt_version": self.settings.prompt_version,
+            "top_k": self.settings.top_k,
+            "retrieval_threshold": self.settings.retrieval_threshold,
+            "top_score": round(outcome.top_score, 4),
+            "candidates_below_threshold": outcome.candidates_below_threshold,
+            "retrieved": [{"chunk_id": r.chunk_id, "doc_name": r.doc_name, "page": r.page, "score": r.score,
+                           "text": r.text} for r in outcome.results],
+            "ambiguous": outcome.ambiguous,
+            "ambiguity_detail": outcome.ambiguity_detail,
+            "identifiers": identifiers,
+            "missing_identifiers": missing_ids,
+            "context": context,
+            "system_prompt": build_system_prompt(self.settings.prompt_version),
+            "user_message": build_user_message(query_for_model, evidence),
+            "would_call_model": bool(outcome.results) and not missing_ids,
+        }
+
     def run(self, query: str, faults: dict[str, Any] | None = None,
             allow_faults: bool | None = None) -> QueryResponse:
         # allow_faults lets the trusted evaluation harness inject faults even when user-facing injection is off.

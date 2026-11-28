@@ -30,9 +30,28 @@ class LLMConfigBody(BaseModel):
     api_key: str | None = Field(default=None, max_length=300)
 
 
+class RunOptions(BaseModel):
+    """Per-query overrides, applied to that query only. Used by AI Lab to compare configurations."""
+    top_k: int | None = Field(default=None, ge=1, le=10)
+    retrieval_threshold: float | None = Field(default=None, ge=0.0, le=1.0)
+    claim_overlap_threshold: float | None = Field(default=None, ge=0.2, le=0.9)
+    prompt_version: Literal["v1", "v2"] | None = None
+    max_repair_attempts: int | None = Field(default=None, ge=0, le=2)
+
+
+class ReviewBody(BaseModel):
+    decision: Literal["approved", "rejected", "needs_correction", "insufficient_evidence"]
+    notes: str = Field(default="", max_length=1000)
+
+
+class InspectBody(BaseModel):
+    query: str = Field(min_length=3, max_length=1000)
+
+
 class QueryRequest(BaseModel):
     query: str = Field(min_length=3, max_length=1000)
     faults: dict[str, Any] | None = None
+    options: RunOptions | None = None
 
     @field_validator("faults")
     @classmethod
@@ -155,8 +174,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def query(body: QueryRequest) -> dict[str, Any]:
         if body.faults and not settings.allow_fault_injection:
             raise HTTPException(status_code=403, detail="Fault injection is disabled (ALLOW_FAULT_INJECTION=false)")
-        response = service.query(body.query, faults=body.faults, source="api")
+        options = body.options.model_dump(exclude_none=True) if body.options else None
+        response = service.query(body.query, faults=body.faults, source="api", options=options)
         return response.model_dump(mode="json")
+
+    @app.post("/retrieval/inspect")
+    def inspect_retrieval(body: InspectBody) -> dict[str, Any]:
+        return service.inspect(body.query)
+
+    @app.post("/runs/{run_id}/review")
+    def review_run(run_id: str, body: ReviewBody) -> dict[str, Any]:
+        run = service.add_review(run_id, body.decision, body.notes)
+        if run is None:
+            raise HTTPException(status_code=404, detail="Run not found")
+        return run
 
     @app.get("/runs")
     def list_runs(limit: int = Query(50, ge=1, le=500)) -> list[dict[str, Any]]:

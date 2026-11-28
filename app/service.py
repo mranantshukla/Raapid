@@ -177,16 +177,41 @@ class RaapidService:
         return replace(self.settings, llm_provider=cfg["provider"], llm_base_url=cfg["base_url"],
                        llm_model=cfg["model"], llm_api_key=cfg["api_key"])
 
-    def _pipeline(self) -> QueryPipeline:
-        if self._llm_override is None:
+    def _pipeline(self, options: dict[str, Any] | None = None) -> QueryPipeline:
+        if self._llm_override is None and not options:
             return self.pipeline
-        return QueryPipeline(self._effective_settings(), self.index, self.tools, self._corpus_texts)
+        settings = self._effective_settings()
+        if options:
+            settings = replace(settings, **options)  # per-query options apply to this call only
+        return QueryPipeline(settings, self.index, self.tools, self._corpus_texts)
 
     def query(self, query: str, faults: dict[str, Any] | None = None, source: str = "api",
-              allow_faults: bool | None = None) -> QueryResponse:
-        response = self._pipeline().run(query, faults=faults, allow_faults=allow_faults)
+              allow_faults: bool | None = None, options: dict[str, Any] | None = None) -> QueryResponse:
+        response = self._pipeline(options).run(query, faults=faults, allow_faults=allow_faults)
+        response = response.model_copy(update={"run_options": dict(options or {})})
         self._record(response, source)
         return response
+
+    def inspect(self, query: str) -> dict[str, Any]:
+        return self._pipeline().inspect(query)
+
+    REVIEW_DECISIONS = ("approved", "rejected", "needs_correction", "insufficient_evidence")
+
+    def add_review(self, run_id: str, decision: str, notes: str = "") -> dict[str, Any] | None:
+        """Append a reviewer decision. The AI answer, citations and validation are never modified."""
+        if decision not in self.REVIEW_DECISIONS:
+            raise ValueError(f"decision must be one of {', '.join(self.REVIEW_DECISIONS)}")
+        run = self.store.get_run(run_id)
+        if run is None:
+            return None
+        note_text = redact_phi(notes.strip())[0] if self.settings.redact_logs else notes.strip()
+        entry = {"decision": decision, "notes": note_text,
+                 "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                 "reviewer": "local reviewer (no authentication in this demo)"}
+        run["reviews"] = list(run.get("reviews") or []) + [entry]
+        run["review_status"] = decision
+        self.store.update_run_payload(run_id, run)
+        return run
 
     def _record(self, response: QueryResponse, source: str) -> None:
         payload = response.model_dump(mode="json")
