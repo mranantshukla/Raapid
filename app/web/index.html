@@ -541,6 +541,104 @@ body[data-view="ask"]{--bg:#f7f4ed}
 .empty-mini{color:var(--muted);font-size:12.5px;margin:auto 0;padding:24px 0;text-align:center}
 @media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash{grid-template-columns:1fr 1fr}.panel.span2{grid-column:span 2}.panel.span3{grid-column:1/-1}.evalbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:720px){.dash{grid-template-columns:1fr}.panel.span2,.panel.span3{grid-column:1/-1}.kpis{grid-template-columns:1fr 1fr}.donut-wrap{flex-direction:column;align-items:flex-start}}
+
+/* ===== Premium polish: tokens, theme toggle, switches, assistant ========== */
+:root{
+  --ai:#6756ea; --ai-hover:#5a46d6; --ai-ink:#ffffff; --ai-soft:rgba(103,86,234,.10); --ai-line:rgba(103,86,234,.38);
+  --glow:0 0 0 1px var(--accent-line),0 14px 32px -14px rgba(13,118,110,.35);
+}
+:root[data-theme="dark"]{ --ai:#8d7dfb; --ai-ink:#140f2e; --ai-soft:rgba(141,125,251,.16); --ai-line:rgba(141,125,251,.42); }
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){ --ai:#8d7dfb; --ai-ink:#140f2e; --ai-soft:rgba(141,125,251,.16); --ai-line:rgba(141,125,251,.42); }}
+
+/* subtle sheen + lift on raised surfaces */
+.card,.panel,.kpi{position:relative;transition:box-shadow var(--t-base) var(--ease),border-color var(--t-base) var(--ease)}
+.card::before,.panel::before,.kpi::before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent-line),transparent);opacity:.55;pointer-events:none}
+.card:hover,.panel:hover,.kpi:hover{box-shadow:var(--shadow-2);border-color:var(--line-strong)}
+button.primary{background-image:linear-gradient(180deg,color-mix(in srgb,var(--accent) 100%,white 10%),var(--accent))}
+button.primary:hover{background-image:linear-gradient(180deg,color-mix(in srgb,var(--accent-hover) 100%,white 10%),var(--accent-hover))}
+
+/* ----- theme toggle: tactile 3-way segmented control ----- */
+button.theme{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border:1px solid var(--line-strong);background:var(--panel);border-radius:999px;box-shadow:var(--shadow-1)}
+.theme-trk{position:relative;display:inline-flex;width:66px;height:26px;border-radius:999px;background:var(--sunken);padding:2px}
+.theme-ic{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;color:var(--faint);transition:color var(--t-base) var(--ease)}
+.theme-ic svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.theme-thumb{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.22),0 0 0 1px var(--accent-line);transition:transform var(--t-base) var(--ease)}
+button.theme[data-pos="0"] .theme-trk .theme-ic:nth-child(1),
+button.theme[data-pos="1"] .theme-trk .theme-ic:nth-child(2),
+button.theme[data-pos="2"] .theme-trk .theme-ic:nth-child(3){color:var(--accent)}
+button.theme[data-pos="0"] .theme-thumb{transform:translateX(0)}
+button.theme[data-pos="1"] .theme-thumb{transform:translateX(20px)}
+button.theme[data-pos="2"] .theme-thumb{transform:translateX(40px)}
+.theme-label{font-size:12.5px;font-weight:550;color:var(--ink-2);min-width:42px;text-align:left}
+@media (max-width:720px){.theme-label{display:none}}
+
+/* ----- tactile toggle switch (guardrails, settings) ----- */
+.tgl-grid{display:flex;flex-direction:column}
+.tgl-row{display:flex;align-items:flex-start;gap:13px;padding:13px 2px;border-bottom:1px solid var(--line)}
+.tgl-row:last-child{border-bottom:none}
+.tgl-row .tgl-ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--sunken);color:var(--muted);margin-top:1px}
+.tgl-row .tgl-ic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tgl-row.on .tgl-ic{background:var(--ok-soft);color:var(--ok)}
+.tgl-row.off .tgl-ic{background:var(--err-soft);color:var(--err)}
+.tgl-row .tgl-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tgl-row .tgl-body b{font-weight:600;font-size:13.5px;color:var(--ink)}
+.tgl-row .tgl-body p{margin:2px 0 0;color:var(--muted);font-size:12.5px;line-height:1.5}
+.tgl-tag{font:600 10px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--faint)}
+.tgl{position:relative;display:inline-flex;align-items:center;flex:none;margin-top:3px}
+.tgl input{position:absolute;inset:0;opacity:0;width:44px;height:24px;margin:0;cursor:pointer}
+.tgl input:disabled{cursor:default}
+.tgl .trk{width:44px;height:24px;border-radius:999px;background:var(--sunken);border:1px solid var(--line-strong);position:relative;transition:background var(--t-base) var(--ease),border-color var(--t-base) var(--ease)}
+.tgl .thb{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform var(--t-base) var(--ease)}
+.tgl input:checked + .trk{background:var(--ok);border-color:transparent}
+.tgl input:checked + .trk .thb{transform:translateX(20px)}
+.tgl input:disabled + .trk{opacity:.6}
+.tgl .lock{position:absolute;right:4px;top:4px;width:10px;height:10px;color:var(--panel);pointer-events:none}
+
+/* ----- floating AI assistant ----- */
+.asst-btn{position:fixed;right:22px;bottom:22px;width:54px;height:54px;border-radius:50%;border:none;cursor:pointer;z-index:70;
+  background:radial-gradient(120% 120% at 30% 25%,color-mix(in srgb,var(--ai) 100%,white 18%),var(--ai));
+  color:var(--ai-ink);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 28px -10px var(--ai-line),0 2px 6px rgba(0,0,0,.2);
+  transition:transform var(--t-fast) var(--ease),box-shadow var(--t-base) var(--ease)}
+.asst-btn:hover{transform:translateY(-2px) scale(1.03)}
+.asst-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.asst-btn::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1.5px solid var(--ai-line);opacity:.65;animation:asst-pulse 2.6s ease-out infinite}
+@media (prefers-reduced-motion: reduce){.asst-btn::after{animation:none}}
+@keyframes asst-pulse{0%{transform:scale(.88);opacity:.55}70%{transform:scale(1.22);opacity:0}100%{opacity:0}}
+.toast{bottom:90px}
+.asst-panel{position:fixed;right:22px;bottom:86px;width:min(380px,calc(100vw - 32px));max-height:min(620px,calc(100vh - 120px));z-index:71;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--shadow-2);
+  display:flex;flex-direction:column;overflow:hidden;transform-origin:bottom right;
+  transform:scale(.92) translateY(10px);opacity:0;pointer-events:none;transition:transform var(--t-base) var(--ease),opacity var(--t-base) var(--ease)}
+.asst-panel.open{transform:scale(1) translateY(0);opacity:1;pointer-events:auto}
+.asst-head{display:flex;align-items:flex-start;gap:10px;padding:16px 16px 12px;background:linear-gradient(180deg,var(--ai-soft),transparent);border-bottom:1px solid var(--line)}
+.asst-head .av{width:30px;height:30px;border-radius:9px;flex:none;background:var(--ai);color:var(--ai-ink);display:flex;align-items:center;justify-content:center}
+.asst-head .av svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.asst-head .tx{flex:1;min-width:0}
+.asst-head .tx b{display:block;font-size:13.5px}
+.asst-head .tx span{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.asst-close{flex:none;background:none;border:none;color:var(--muted);cursor:pointer;padding:4px;border-radius:6px;display:flex}
+.asst-close:hover{background:var(--sunken);color:var(--ink)}
+.asst-close svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.asst-ctx{padding:10px 16px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--sunken)}
+.asst-ctx b{color:var(--ink-2)}
+.asst-chips{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px}
+.asst-chip{border:1px solid var(--ai-line);background:var(--ai-soft);color:var(--ai);border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;text-align:left}
+.asst-chip:hover{background:var(--ai);color:var(--ai-ink)}
+.asst-log{flex:1;overflow:auto;padding:0 16px;display:flex;flex-direction:column;gap:12px}
+.asst-msg{font-size:13px;line-height:1.55}
+.asst-msg.me{align-self:flex-end;background:var(--sunken);border-radius:12px 12px 2px 12px;padding:8px 12px;max-width:85%}
+.asst-msg.bot{border:1px solid var(--line);border-radius:12px 12px 12px 2px;padding:10px 12px;background:var(--panel)}
+.asst-msg.bot .st{font:600 10px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;display:inline-block}
+.asst-msg.bot .cites{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px}
+.asst-msg.bot .cites span{font:600 11px/1 var(--mono);background:var(--accent-soft);color:var(--accent);border-radius:5px;padding:2px 6px}
+.asst-form{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.asst-form input{flex:1;border:1px solid var(--line-strong);background:var(--sunken);border-radius:999px;padding:9px 14px;font-size:13px;color:var(--ink)}
+.asst-form input:focus-visible{outline:2px solid var(--ai);outline-offset:1px}
+.asst-form button{flex:none;width:36px;height:36px;border-radius:50%;background:var(--ai);color:var(--ai-ink);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.asst-form button:disabled{opacity:.5;cursor:default}
+.asst-form button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.asst-foot{padding:8px 16px 12px;font-size:11px;color:var(--faint);text-align:center}
+@media (max-width:480px){.asst-panel{right:16px;left:16px;width:auto;bottom:84px}.asst-btn{right:16px;bottom:16px}}
 </style>
 </head>
 <body>
@@ -573,7 +671,15 @@ body[data-view="ask"]{--bg:#f7f4ed}
   <div class="crumb" id="crumb">RAAPID / <b>Overview</b></div>
   <div class="spacer"></div>
   <span id="health" class="pill">checking…</span>
-  <button class="theme" id="theme-btn" aria-label="Change appearance" title="Appearance: System (click to change)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor"/></svg><span>System</span></button>
+  <button class="theme" id="theme-btn" data-pos="0" aria-label="Change appearance" title="Appearance: System (click to change)">
+    <span class="theme-trk" aria-hidden="true">
+      <span class="theme-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16Z" fill="currentColor"/></svg></span>
+      <span class="theme-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M4.3 4.3l1.7 1.7M18 18l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.3 19.7l1.7-1.7M18 6l1.7-1.7"/></svg></span>
+      <span class="theme-ic"><svg viewBox="0 0 24 24"><path d="M20.2 14.1A8.2 8.2 0 1 1 9.9 3.8a6.4 6.4 0 0 0 10.3 10.3Z"/></svg></span>
+      <span class="theme-thumb"></span>
+    </span>
+    <span class="theme-label">System</span>
+  </button>
 </header>
 
 <main>
@@ -739,7 +845,7 @@ body[data-view="ask"]{--bg:#f7f4ed}
       <p class="muted" style="margin-top:10px">The public deployment is read-only for model settings. To use a live model, run the app locally and set it in Model Settings.</p></div>
     <div class="card"><h2>Guardrails and controls</h2>
       <p class="muted">Each control is labelled. <span class="pill enforced">enforced</span> means it always applies. <span class="pill cfg">configurable per question</span> can be changed in Ask or AI Lab. <span class="pill off">not available</span> means the control is not built.</p>
-      <div style="overflow:auto"><table id="guard-table"></table></div></div>
+      <div id="guard-table" class="tgl-grid"></div></div>
     <div class="card"><h2>Appearance and local preferences</h2>
       <p class="muted">Appearance follows your operating system unless you choose Light or Dark. Your choice is stored in this browser only.</p>
       <div class="row"><button class="secondary" id="reset-prefs">Reset local preferences</button></div></div>
@@ -747,6 +853,25 @@ body[data-view="ask"]{--bg:#f7f4ed}
   </section>
 </main>
 <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+<button class="asst-btn" id="asst-btn" aria-label="Open RAAPID Assistant" aria-expanded="false" aria-controls="asst-panel" title="Ask the RAAPID Assistant">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg>
+</button>
+<div class="asst-panel" id="asst-panel" role="dialog" aria-label="RAAPID Assistant" aria-hidden="true">
+  <div class="asst-head">
+    <div class="av" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg></div>
+    <div class="tx"><b>RAAPID Assistant</b><span>Same grounded pipeline, same guardrails &mdash; it cannot answer outside the evidence.</span></div>
+    <button class="asst-close" id="asst-close" aria-label="Close assistant"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="asst-ctx" id="asst-ctx"></div>
+  <div class="asst-chips" id="asst-chips"></div>
+  <div class="asst-log" id="asst-log"></div>
+  <form class="asst-form" id="asst-form">
+    <input id="asst-input" type="text" placeholder="Ask about your documents…" autocomplete="off" maxlength="500">
+    <button type="submit" id="asst-send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="m5 12 14-7-5 14-3-5-6-2Z"/></svg></button>
+  </form>
+  <div class="asst-foot">Demonstration system · synthetic data only · every answer still needs human review</div>
+</div>
+
 <footer><div>RAAPID demonstration · synthetic data only · not for clinical or coding decisions · <a href="/docs">API documentation</a></div></footer>
 </div>
 </div>
@@ -787,8 +912,9 @@ function applyTheme(pref) {
   const root = document.documentElement;
   if (pref === "system") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", pref);
   const label = pref.charAt(0).toUpperCase() + pref.slice(1);
-  const span = $("theme-btn").querySelector("span"); if (span) span.textContent = label;
+  const span = $("theme-btn").querySelector(".theme-label"); if (span) span.textContent = label;
   $("theme-btn").title = `Appearance: ${label} (click to change)`;
+  $("theme-btn").dataset.pos = THEMES.indexOf(pref);
 }
 function currentTheme() { try { const v = localStorage.getItem("raapid-theme"); return THEMES.includes(v) ? v : "system"; } catch { return "system"; } }
 function setTheme(pref) { try { localStorage.setItem("raapid-theme", pref); } catch { /* storage unavailable: keep for this page only */ } applyTheme(pref); }
@@ -808,6 +934,7 @@ function show(view) {
   if (view === "history") loadHistory();
   if (view === "settings") loadSettings();
   if (view === "lab") loadLabMode();
+  if (typeof asstSetContext === "function" && $("asst-panel")?.classList.contains("open")) asstSetContext();
   window.scrollTo(0, 0);
 }
 document.querySelectorAll("nav button[data-view]").forEach(b => b.addEventListener("click", () => { show(b.dataset.view); closeDrawer(); }));
@@ -1550,11 +1677,24 @@ async function loadSettings() {
       <tr><th>Model</th><td>${esc(c.model)}</td></tr><tr><th>Key set</th><td>${c.api_key_set ? "yes (…" + esc(c.api_key_hint.slice(-4)) + ")" : "no"}</td></tr>
       <tr><th>Source</th><td>${esc(c.source)}</td></tr></table>`;
   } catch (e) { $("llm-config").textContent = e.message; }
-  $("guard-table").innerHTML = `<tr><th>Control</th><th>Status</th><th>What it does</th></tr>` +
-    GUARDRAILS.map(([name, status, what]) => {
-      const label = status === "enforced" ? "enforced" : status === "cfg" ? "configurable per question" : "not available";
-      return `<tr><td>${esc(name)}</td><td><span class="pill ${status}">${esc(label)}</span></td><td class="muted">${esc(what)}</td></tr>`;
-    }).join("");
+  $("guard-table").innerHTML = GUARDRAILS.map(([name, status, what], i) => {
+    const label = status === "enforced" ? "enforced" : status === "cfg" ? "configurable per question" : "not available";
+    const on = status !== "off";
+    const locked = status !== "cfg";
+    const idAttr = `g-tgl-${i}`;
+    const control = status === "cfg"
+      ? `<button class="secondary" style="padding:5px 11px;font-size:12px" data-go="ask">Tune in Ask →</button>`
+      : `<label class="tgl" title="${esc(label)}">
+           <input type="checkbox" id="${idAttr}" ${on ? "checked" : ""} disabled aria-label="${esc(name)}: ${esc(label)}">
+           <span class="trk"><span class="thb"></span>${locked ? '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>' : ""}</span>
+         </label>`;
+    return `<div class="tgl-row ${on ? "on" : "off"}">
+      <div class="tgl-ic" aria-hidden="true">${on ? '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>'}</div>
+      <div class="tgl-body"><b>${esc(name)}</b><span class="tgl-tag">${esc(label)}</span><p>${esc(what)}</p></div>
+      ${control}
+    </div>`;
+  }).join("");
+  document.querySelectorAll("#guard-table [data-go]").forEach(b => b.addEventListener("click", () => show(b.dataset.go)));
   try { $("config").innerHTML = `<pre>${json(await api("GET", "/config"))}</pre>`; }
   catch (e) { $("config").textContent = e.message; }
 }
@@ -1562,6 +1702,55 @@ $("reset-prefs").onclick = () => {
   try { localStorage.removeItem("raapid-theme"); } catch { /* ignore */ }
   applyTheme("system"); loadConfig(); toast("Local preferences reset to defaults.");
 };
+
+// ---------------------------------------------------------------- floating assistant
+const ASST_HELP = {
+  home: ["You're on Overview.", "These tiles and charts are read from this server's own run history — nothing here is simulated.", ["What does the refusal rate mean?", "Why is median latency so low?", "What metformin dose was continued at the diabetes follow-up?"]],
+  ask: ["You're in Ask.", "Every answer below is built only from retrieved passages, with a citation per claim. I use the exact same endpoint.", ["Which ICD-10 code is documented for type 2 diabetes with diabetic CKD?", "What is the eGFR for MRN SYN-999999?", "Within how many days must follow-up occur after a positive depression screening?"]],
+  retrieval: ["You're in the Retrieval Inspector.", "This page shows what the embedder ranked and what the model actually received, with injection sentences stripped out before generation.", ["What documentation is required to code chronic kidney disease stage 3a?", "Why would a passage score below the relevance threshold?"]],
+  lab: ["You're in AI Lab.", "Run the same question through two configurations side by side — Top-K, threshold and prompt version all change retrieval and grounding.", ["Within how many days must follow-up occur after a positive depression screening?", "What changes between prompt v1 and v2?"]],
+  docs: ["You're in Documents.", "Upload a .txt or .pdf and it's chunked and indexed immediately. Ask me about anything already ingested.", ["How many documents are indexed right now?", "What metformin dose was continued at the diabetes follow-up?"]],
+  eval: ["You're in Evaluation.", "The 10-case suite checks citation accuracy, correct refusals and schema validity against known answers — ask about any case that failed.", ["What does “correct refusal rate” measure?", "What causes a schema validation failure?"]],
+  history: ["You're in History.", "Every run is logged here with its guardrail reasons and a human review decision — ask me to explain a recent one.", ["Why would a run be flagged for review?", "What metformin dose was continued at the diabetes follow-up?"]],
+  settings: ["You're in Settings.", "Each guardrail below is either always enforced or tunable per question. Ask me what any of them actually does.", ["What does citation enforcement check?", "What does the unknown-patient guard do?"]],
+};
+function asstSetContext() {
+  const view = document.body.dataset.view || "home";
+  const [title, blurb, chips] = ASST_HELP[view] || ASST_HELP.home;
+  $("asst-ctx").innerHTML = `<b>${esc(title)}</b> ${esc(blurb)}`;
+  $("asst-chips").innerHTML = chips.map(c => `<button type="button" class="asst-chip">${esc(c.length > 58 ? c.slice(0, 56) + "…" : c)}</button>`).join("");
+  document.querySelectorAll("#asst-chips .asst-chip").forEach((b, i) => b.onclick = () => { $("asst-input").value = chips[i]; asstAsk(chips[i]); });
+}
+function asstOpen(on) {
+  $("asst-panel").classList.toggle("open", on);
+  $("asst-panel").setAttribute("aria-hidden", on ? "false" : "true");
+  $("asst-btn").setAttribute("aria-expanded", on ? "true" : "false");
+  if (on) { asstSetContext(); setTimeout(() => $("asst-input").focus(), 200); }
+}
+$("asst-btn").onclick = () => asstOpen(!$("asst-panel").classList.contains("open"));
+$("asst-close").onclick = () => asstOpen(false);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("asst-panel").classList.contains("open")) asstOpen(false); });
+function asstRenderBot(html) { $("asst-log").insertAdjacentHTML("beforeend", `<div class="asst-msg bot">${html}</div>`); $("asst-log").scrollTop = $("asst-log").scrollHeight; }
+async function asstAsk(q) {
+  q = (q || "").trim(); if (q.length < 3) return;
+  $("asst-input").value = ""; $("asst-send").disabled = true;
+  $("asst-log").insertAdjacentHTML("beforeend", `<div class="asst-msg me">${esc(q)}</div>`);
+  asstRenderBot(`<span class="st" style="color:var(--muted)">Thinking…</span><div class="skel" style="margin-top:6px"></div>`);
+  const pending = $("asst-log").lastElementChild;
+  try {
+    const opts = { top_k: serverConfig.top_k || 4, retrieval_threshold: serverConfig.retrieval_threshold || 0.12, prompt_version: "v2", claim_overlap_threshold: 0.5 };
+    const r = await api("POST", "/query", { query: q, options: opts });
+    const statusWord = r.status === "answered" ? "pass" : r.status === "error" ? "fail" : "warn";
+    const cites = (r.citations || []).map(c => `<span title="${esc(c.doc_name)} · ${esc(c.chunk_id)}">[${esc(c.marker)}]</span>`).join("");
+    pending.innerHTML = `<span class="st pill ${statusWord}" style="margin:0">${esc(r.status.replace(/_/g, " "))}</span>
+      <p style="margin:8px 0 0">${esc(r.answer || "No answer was produced for this question.")}</p>
+      ${cites ? `<div class="cites">${cites}</div>` : ""}
+      ${r.missing_information && r.missing_information.length ? `<p class="muted" style="margin-top:8px;font-size:12px">Missing: ${esc(r.missing_information.join("; "))}</p>` : ""}`;
+  } catch (e) {
+    pending.innerHTML = `<span class="st pill fail" style="margin:0">error</span><p style="margin:8px 0 0">${esc(e.message)}</p>`;
+  } finally { $("asst-send").disabled = false; $("asst-log").scrollTop = $("asst-log").scrollHeight; }
+}
+$("asst-form").addEventListener("submit", (e) => { e.preventDefault(); asstAsk($("asst-input").value); });
 
 // ---------------------------------------------------------------- start
 document.addEventListener("keydown", (e) => { if (e.key === "/" && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); show("ask"); $("question").focus(); } });
