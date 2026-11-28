@@ -121,7 +121,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/evaluations")
     def evaluate(judge: bool = False) -> dict[str, Any]:
         report = run_evaluation(service, judge=judge)
-        save_report(report)
+        try:
+            save_report(report)
+        except OSError:
+            pass  # read-only filesystem (e.g. serverless); the report is still returned to the caller
         return report
 
     @app.get("/evaluations/latest")

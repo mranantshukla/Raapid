@@ -14,7 +14,7 @@ import json
 import time
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from typing import Any
 
@@ -99,7 +99,13 @@ class QueryPipeline:
         self._corpus_texts = corpus_texts
 
     # ------------------------------------------------------------------ public
-    def run(self, query: str, faults: dict[str, Any] | None = None) -> QueryResponse:
+    def run(self, query: str, faults: dict[str, Any] | None = None,
+            allow_faults: bool | None = None) -> QueryResponse:
+        # allow_faults lets the trusted evaluation harness inject faults even when user-facing injection is off.
+        if allow_faults is not None and allow_faults != self.settings.allow_fault_injection:
+            clone = QueryPipeline(replace(self.settings, allow_fault_injection=allow_faults),
+                                  self.index, self.tools, self._corpus_texts)
+            return clone.run(query, faults)
         query = query.strip()
         started = time.perf_counter()
         timings: dict[str, float] = {"retrieval_ms": 0.0, "llm_ms": 0.0, "tool_ms": 0.0, "validation_ms": 0.0}

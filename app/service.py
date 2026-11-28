@@ -107,8 +107,9 @@ class RaapidService:
         return deleted
 
     # ------------------------------------------------------------------ queries
-    def query(self, query: str, faults: dict[str, Any] | None = None, source: str = "api") -> QueryResponse:
-        response = self.pipeline.run(query, faults=faults)
+    def query(self, query: str, faults: dict[str, Any] | None = None, source: str = "api",
+              allow_faults: bool | None = None) -> QueryResponse:
+        response = self.pipeline.run(query, faults=faults, allow_faults=allow_faults)
         self._record(response, source)
         return response
 

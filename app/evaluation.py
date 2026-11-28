@@ -199,7 +199,8 @@ def run_evaluation(service: RaapidService, judge: bool = False) -> dict[str, Any
     results = []
     for case in spec["cases"]:
         started = time.perf_counter()
-        response = service.query(case["query"], faults=case.get("faults") or None, source="evaluation")
+        response = service.query(case["query"], faults=case.get("faults") or None, source="evaluation",
+                                 allow_faults=True)  # trusted harness; cases are fixed in eval/cases.json
         scored = score_case(case, response)
         scored["harness_ms"] = round((time.perf_counter() - started) * 1000, 2)
         results.append(scored)

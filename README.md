@@ -23,7 +23,7 @@ Requires Python 3.11 or later. Tested on Python 3.13, Linux.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-ui.txt
 
 # Terminal 1: backend (port 8000). The sample corpus loads on first start.
 uvicorn app.api:create_app --factory --port 8000
@@ -141,6 +141,10 @@ docs/
 | POST | `/evaluations?judge=false` | Run the evaluation suite |
 | GET | `/evaluations/latest` | Latest evaluation result |
 | GET | `/examples` | Example questions from the evaluation set |
+
+## Deployment (API on Vercel)
+
+The FastAPI backend deploys to Vercel as a Python function (`api/index.py`, `vercel.json`). The Streamlit UI is not hosted there; run it locally against the API. Storage is `/tmp` on Vercel and resets on cold starts. Fault injection is off by default in that deployment, and there is no authentication, so do not put real data behind it.
 
 Interactive documentation is at http://localhost:8000/docs.
 
