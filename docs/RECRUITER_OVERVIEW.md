@@ -6,7 +6,8 @@
 
 ## Try it
 
-- **Live API:** https://raapid-api.vercel.app (protected by Vercel Authentication; API docs at `/docs`).
+- **Live web app:** https://raapid-api.vercel.app/app (protected by Vercel Authentication; API docs at `/docs`).
+- **Live API:** https://raapid-api.vercel.app.
 - **Full app locally:** `pip install -r requirements.txt -r requirements-ui.txt`, then `scripts/run_mvp.sh`. The UI opens at http://localhost:8501.
 - **Five-minute review:** open the **Home** page and click *See a tool call*, *See a refusal* and *See a conflict flagged*.
 

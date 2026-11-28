@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAAPID · Grounded Document Intelligence</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#6b7280;--line:#e3e6eb;--accent:#1e3a5f;--accent-ink:#fff;
+--ok:#166534;--okbg:#ecfdf3;--warn:#8a4b0b;--warnbg:#fff7e6;--err:#991b1b;--errbg:#fdf0f0;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f1115;--card:#171a21;--ink:#e6e8eb;--muted:#9aa3ad;--line:#2a2f38;--accent:#8fb3e0;--accent-ink:#0f1115;
+--ok:#86efac;--okbg:#0f2a1a;--warn:#fcd34d;--warnbg:#2a1f08;--err:#fca5a5;--errbg:#2a1212}}
+:root[data-theme="dark"]{--bg:#0f1115;--card:#171a21;--ink:#e6e8eb;--muted:#9aa3ad;--line:#2a2f38;--accent:#8fb3e0;--accent-ink:#0f1115;
+--ok:#86efac;--okbg:#0f2a1a;--warn:#fcd34d;--warnbg:#2a1f08;--err:#fca5a5;--errbg:#2a1212}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;letter-spacing:.2px}
+header .sub{color:var(--muted);font-size:13px}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav button{background:none;border:1px solid transparent;color:var(--muted);padding:7px 12px;border-radius:8px;cursor:pointer;font:inherit}
+nav button.on{color:var(--ink);border-color:var(--line);background:var(--bg)}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.banner{border-radius:10px;padding:10px 14px;margin:0 0 16px;font-size:14px}
+.warn{background:var(--warnbg);color:var(--warn)}
+.ok{background:var(--okbg);color:var(--ok)}
+.err{background:var(--errbg);color:var(--err)}
+.info{background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+h2{font-size:19px;margin:0 0 10px}
+h3{font-size:15px;margin:18px 0 8px}
+.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.metric{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.metric .v{font-size:22px;font-weight:600}
+.metric .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+button.primary,.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font:inherit}
+button.secondary{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit}
+button:disabled{opacity:.5;cursor:not-allowed}
+textarea,input[type=text],select{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}
+textarea{min-height:82px;resize:vertical}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+tr.click{cursor:pointer}tr.click:hover{background:var(--bg)}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;border:1px solid var(--line)}
+.pill.pass,.pill.Met{color:var(--ok);border-color:var(--ok)}
+.pill.fail{color:var(--err);border-color:var(--err)}
+details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0;background:var(--card)}
+summary{cursor:pointer;font-weight:500}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;font:12.5px/1.45 var(--mono);white-space:pre-wrap;word-break:break-word}
+.excerpt{border-left:3px solid var(--accent);padding:4px 10px;margin:6px 0;color:var(--ink);background:var(--bg);border-radius:0 6px 6px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.hidden{display:none}
+.spin{color:var(--muted)}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:24px}
+@media (max-width:640px){header{padding:10px 12px}main{padding:14px}nav{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>RAAPID</h1><div class="sub">Grounded clinical &amp; policy document intelligence</div></div>
+  <span id="health" class="pill">checking…</span>
+  <nav id="nav">
+    <button data-view="home" class="on">Home</button>
+    <button data-view="ask">Ask</button>
+    <button data-view="docs">Documents</button>
+    <button data-view="eval">Evaluation</button>
+    <button data-view="history">History</button>
+    <button data-view="settings">Settings</button>
+  </nav>
+</header>
+
+<main>
+  <div class="banner warn"><strong>Demonstration system.</strong> Synthetic data only. Not a clinical decision-making tool and not an autonomous coding tool. Every output requires review by a qualified human.</div>
+
+  <!-- HOME -->
+  <section id="view-home">
+    <div class="card">
+      <h2>Answers only from the documents, with a source for every claim</h2>
+      <p class="muted" style="margin:0 0 12px">Ask a question about the sample clinical notes and policies. The system retrieves passages, answers from them with inline citations, calls a tool when a code is needed, and refuses or flags anything the evidence does not support.</p>
+      <div class="chips" id="home-samples"></div>
+    </div>
+    <div class="card">
+      <h2>Performance</h2>
+      <div id="home-perf" class="muted">Loading the latest evaluation…</div>
+    </div>
+    <div class="card">
+      <h2>Assignment requirements</h2>
+      <div style="overflow:auto"><table id="req-table"></table></div>
+    </div>
+  </section>
+
+  <!-- ASK -->
+  <section id="view-ask" class="hidden">
+    <div class="card">
+      <h2>Ask a question</h2>
+      <div class="row" style="margin-bottom:10px">
+        <select id="example" style="max-width:100%;flex:1"></select>
+      </div>
+      <textarea id="question" placeholder="e.g. Which ICD-10 code is documented for type 2 diabetes with diabetic CKD?"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" id="ask-btn">Ask</button>
+        <span class="muted" id="ask-status"></span>
+      </div>
+    </div>
+    <div id="ask-result"></div>
+  </section>
+
+  <!-- DOCUMENTS -->
+  <section id="view-docs" class="hidden">
+    <div class="card">
+      <h2>Document library</h2>
+      <p class="muted">Upload synthetic PDF or TXT files. Each file is extracted, chunked, and indexed. Uploads on this deployment are kept only until the server restarts.</p>
+      <div class="row">
+        <input type="file" id="upload" accept=".pdf,.txt">
+        <button class="secondary" id="upload-btn">Ingest file</button>
+        <button class="secondary" id="sample-btn">Load sample corpus</button>
+      </div>
+      <div id="upload-msg" class="muted" style="margin-top:8px"></div>
+    </div>
+    <div class="card"><div style="overflow:auto"><table id="docs-table"></table></div></div>
+    <div id="doc-detail"></div>
+  </section>
+
+  <!-- EVALUATION -->
+  <section id="view-eval" class="hidden">
+    <div class="card">
+      <h2>Evaluation</h2>
+      <p class="muted">Ten cases with deterministic checks: status, retrieval, citations, required and forbidden text, tool calls, review triggers, and validation. Results are reproducible. The mock model measures pipeline logic, not model quality.</p>
+      <div class="row"><button class="primary" id="eval-btn">Run evaluation suite</button><span id="eval-status" class="muted"></span></div>
+    </div>
+    <div id="eval-result"></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="view-history" class="hidden">
+    <div class="card">
+      <h2>Execution history</h2>
+      <p class="muted">Every query stored with its retrieval, tool calls, validation, and timings. Select a row to open it.</p>
+      <div style="overflow:auto"><table id="runs-table"></table></div>
+    </div>
+    <div id="run-detail"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="view-settings" class="hidden">
+    <div class="card">
+      <h2>Model configuration</h2>
+      <div id="llm-config" class="muted">Loading…</div>
+      <p class="muted" style="margin-top:12px">This public deployment is read-only for model settings, so the model endpoint and key cannot be changed remotely. To use a live model, run the app locally and set it in Model Settings, or set the environment variables documented in the README.</p>
+    </div>
+    <div class="card">
+      <h2>Configuration</h2>
+      <div id="config" class="muted">Loading…</div>
+    </div>
+  </section>
+</main>
+<footer>RAAPID demonstration · synthetic data only · <a href="/docs" style="color:inherit">API docs</a></footer>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = (v) => (v === null || v === undefined) ? "n/a" : Math.round(v * 100) + "%";
+const json = (v) => esc(JSON.stringify(v, null, 2));
+
+async function api(method, path, body) {
+  const opts = { method, headers: {} };
+  if (body !== undefined) { opts.headers["content-type"] = "application/json"; opts.body = JSON.stringify(body); }
+  const res = await fetch(path, opts);
+  const text = await res.text();
+  let data; try { data = JSON.parse(text); } catch { data = text; }
+  if (!res.ok) throw new Error(typeof data === "object" && data.detail ? (Array.isArray(data.detail) ? data.detail.map(d => d.msg).join("; ") : data.detail) : `HTTP ${res.status}`);
+  return data;
+}
+
+const REQUIREMENTS = [
+  ["Ingest 5–10 synthetic documents (PDF/TXT)", "8 documents, one PDF with page references", "Documents · corpus/", "Met"],
+  ["Retrieve only from the ingested corpus", "Top-k with a relevance threshold; no model call when nothing qualifies", "app/retrieval.py · E08", "Met"],
+  ["Answer strictly from context, with citations", "Claims cite chunk IDs; excerpts are verbatim stored sentences", "app/pipeline.py · E09", "Met"],
+  ["Call an external tool in the reasoning loop", "lookup_icd10 with timeout, status and arguments recorded", "app/tools.py · E06", "Met"],
+  ["Schema-enforced JSON output", "Strict models; unknown fields rejected", "app/models.py", "Met"],
+  ["Retry / repair on malformed output", "One repair call with the error; then a controlled error", "E07 · tests", "Met"],
+  ["Refuse when evidence is insufficient", "Refusal before any model call; model may also report insufficiency", "E03 · E08", "Met"],
+  ["Flag partial evidence", "Unanswered parts listed as missing information", "E05", "Met"],
+  ["Flag conflicting evidence for review", "Conflicting values across documents trigger review", "E04", "Met"],
+  ["Resist prompt injection inside documents", "Instruction-like sentences removed before the model sees them", "E10 · app/guardrails.py", "Met"],
+  ["Guard against the wrong patient", "Identifiers in a query must exist in the corpus", "E03", "Met"],
+  ["Controlled errors: tool timeout, rate limit", "Typed error codes; no partial answers", "tests/test_pipeline.py", "Met"],
+  ["Confidence and human-review signal", "Heuristic score (not calibrated); review always required", "QueryResponse", "Met"],
+  ["Execution history with trace", "Every query stored with retrieval, tools, validation, timings", "Ask · History", "Met"],
+  ["Reproducible evaluation suite", "10 cases; deterministic checks; JSON and Markdown reports", "eval/cases.json", "Met"],
+  ["Prompt versions V1 → V2 with reasoning", "Both kept; V2 schema generated from the code", "docs/PROMPTS.md", "Written; not live-measured"],
+  ["Chunking strategy and PHI/PII notes", "Reasoned chunk size and overlap; redaction and oversight notes", "docs/ARCHITECTURE.md", "Met"],
+  ["Task 2 written answers", "Debugging, RAG vs long context vs fine-tuning, cost, failure modes, evaluation, deployment", "docs/TASK2_RESPONSE.md", "Met"],
+  ["Swappable LLM provider, no key in code", "Mock and OpenAI-compatible adapters; keys never stored in the repo", "app/llm/", "Met"],
+  ["Live demo and 5–10 minute video", "Scripted demo; recording still to do", "docs/DEMO_SCRIPT.md", "Script ready"],
+];
+const SAMPLES = [
+  ["Get a grounded answer", "What metformin dose was continued at the diabetes follow-up?"],
+  ["See a tool call", "Which ICD-10 code is documented for type 2 diabetes with diabetic CKD?"],
+  ["See a refusal", "What is the eGFR for MRN SYN-999999?"],
+  ["See a conflict flagged", "Within how many days must follow-up occur after a positive depression screening?"],
+];
+
+// ---------------------------------------------------------------- navigation
+function show(view) {
+  for (const v of ["home","ask","docs","eval","history","settings"]) $("view-" + v).classList.toggle("hidden", v !== view);
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.view === view));
+  if (view === "docs") loadDocs();
+  if (view === "eval") loadEval();
+  if (view === "history") loadHistory();
+  if (view === "settings") loadSettings();
+  if (view === "home") loadHome();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => show(b.dataset.view)));
+
+function askWith(question) { $("question").value = question; show("ask"); runAsk(); }
+
+// ---------------------------------------------------------------- health + home
+async function loadHealth() {
+  try {
+    const h = await api("GET", "/health");
+    $("health").textContent = `Online · ${h.documents} docs · ${h.indexed_chunks} chunks · ${h.mode === "mock" ? "mock model" : "live model"}`;
+    $("health").className = "pill pass";
+  } catch { $("health").textContent = "Offline"; $("health").className = "pill fail"; }
+}
+function loadHome() {
+  $("home-samples").innerHTML = SAMPLES.map(([label, q], i) => `<button class="secondary" data-s="${i}">${esc(label)}</button>`).join("");
+  document.querySelectorAll("#home-samples button").forEach(b => b.onclick = () => askWith(SAMPLES[+b.dataset.s][1]));
+  $("req-table").innerHTML = `<tr><th>Requirement</th><th>How it is met</th><th>Evidence</th><th>Status</th></tr>` +
+    REQUIREMENTS.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="muted">${esc(r[2])}</td><td><span class="pill ${r[3].startsWith("Met") ? "Met" : ""}">${esc(r[3])}</span></td></tr>`).join("");
+  api("GET", "/evaluations/latest").then(report => {
+    const a = report.deterministic;
+    $("home-perf").innerHTML = `<div class="grid">
+      <div class="metric"><div class="k">Cases passed</div><div class="v">${a.passed_cases} / ${a.total_cases}</div></div>
+      <div class="metric"><div class="k">Correct refusals</div><div class="v">${pct(a.correct_refusal_rate)}</div></div>
+      <div class="metric"><div class="k">Citations verbatim</div><div class="v">${pct(a.citation_verbatim_rate)}</div></div>
+      <div class="metric"><div class="k">Unsupported claims</div><div class="v">${pct(a.unsupported_claim_rate)}</div></div>
+      <div class="metric"><div class="k">Avg latency (ms)</div><div class="v">${a.avg_latency_ms}</div></div>
+      <div class="metric"><div class="k">p95 latency (ms)</div><div class="v">${a.p95_latency_ms}</div></div>
+      <div class="metric"><div class="k">Schema validation</div><div class="v">${pct(a.schema_validation_pass_rate)}</div></div>
+      <div class="metric"><div class="k">Tool success</div><div class="v">${pct(a.tool_execution_success_rate)}</div></div>
+    </div><p class="muted" style="margin:10px 0 0">${esc(a.mode)}. Latency excludes any live model call. Generated ${esc(report.generated_at)}.</p>`;
+  }).catch(() => { $("home-perf").textContent = "No evaluation has been run yet. Open Evaluation and run the suite."; });
+}
+
+// ---------------------------------------------------------------- ask
+async function loadExamples() {
+  try {
+    const ex = await api("GET", "/examples");
+    $("example").innerHTML = `<option value="">— choose an example, or type your own question —</option>` +
+      ex.map((e, i) => `<option value="${i}">${esc(e.id)} · ${esc(e.category.replace(/_/g, " "))}</option>`).join("");
+    $("example").onchange = () => { const e = ex[+$("example").value]; if (e) $("question").value = e.query; };
+  } catch { /* examples are optional */ }
+}
+function renderResponse(r, heading, target = "ask-result") {
+  const statusCls = r.status === "answered" ? "ok" : r.status === "error" ? "err" : "warn";
+  const statusText = r.status === "answered" ? "Supported answer" : r.status === "error" ? "Controlled error: no answer" : "Insufficient evidence: refused";
+  let html = `<div class="card"><h2>${esc(heading)}</h2>
+    <div class="banner ${statusCls}"><strong>${statusText}</strong>${r.error ? ` · ${esc(r.error_code)}: ${esc(r.error)}` : ""}</div>
+    <div class="muted">Query ${esc(r.query_id)} · ${r.is_mock ? "mock model (deterministic, not model performance)" : esc(r.model)} · prompt ${esc(r.prompt_version)} · ${esc(r.created_at)}</div>`;
+
+  html += `<h3>1 · Retrieved evidence</h3>`;
+  if (!r.retrieval.length) html += `<p class="muted">No passage met the relevance threshold, so no model call was made.</p>`;
+  for (const c of r.retrieval) {
+    const cited = r.citations.some(x => x.chunk_id === c.chunk_id);
+    html += `<details><summary>${esc(c.chunk_id)} · ${esc(c.doc_name)}${c.page ? " · page " + c.page : ""} · score ${c.score}${cited ? " · cited" : ""}${c.instructions_removed ? " · instruction-like text removed" : ""}</summary><p>${esc(c.text)}</p></details>`;
+  }
+
+  html += `<h3>2 · Answer</h3>`;
+  html += r.status === "answered" ? `<p style="font-size:16px">${esc(r.answer)}</p>` : `<p class="muted">${esc(r.answer)}</p>`;
+  if (r.citations.length) {
+    html += `<table><tr><th>Marker</th><th>Source</th><th>Verbatim excerpt</th></tr>` + r.citations.map(c =>
+      `<tr><td>[${esc(c.marker)}]</td><td>${esc(c.doc_name)}<div class="muted">${esc(c.chunk_id)}${c.page ? " · page " + c.page : ""}</div></td><td><div class="excerpt">${esc(c.excerpt)}</div></td></tr>`).join("") + `</table>`;
+  }
+  if (r.claims.length) {
+    html += `<h3>Claims</h3><table><tr><th>Claim</th><th>Kind</th><th>Citations</th><th>Grounded</th></tr>` + r.claims.map(c =>
+      `<tr><td>${esc(c.text)}</td><td>${esc(c.kind)}</td><td>${esc(c.citation_markers.join(", ") || "–")}</td><td><span class="pill ${c.supported ? "pass" : "fail"}">${c.supported ? "yes" : "dropped"}</span></td></tr>`).join("") + `</table>`;
+  }
+  if (r.missing_information.length) {
+    html += `<h3>Missing information</h3><ul>` + r.missing_information.map(m => `<li>${esc(m)}</li>`).join("") + `</ul>`;
+  }
+  html += `</div>`;
+
+  html += `<div class="card"><h2>Answer inspector</h2><div class="grid">
+    <div class="metric"><div class="k">Confidence (heuristic)</div><div class="v">${r.confidence.toFixed(2)}</div></div>
+    <div class="metric"><div class="k">Validation</div><div class="v">${esc(r.validation_status)}</div></div>
+    <div class="metric"><div class="k">Total latency (ms)</div><div class="v">${r.total_latency_ms}</div></div>
+    <div class="metric"><div class="k">Human review</div><div class="v">${r.human_review_required ? "required" : "no"}</div></div></div>
+    <p class="muted" style="margin-top:10px">${esc(r.confidence_basis)}</p>
+    <p><strong>Review reasons:</strong> ${esc(r.review_reasons.join(", ") || "none")}</p>
+    <details><summary>Tool calls (${r.tool_calls.length})</summary>${r.tool_calls.length ? `<pre>${json(r.tool_calls)}</pre>` : `<p class="muted">No tool was called for this query.</p>`}</details>
+    <details><summary>Validation report</summary><pre>${json(r.validation)}</pre></details>
+    <details><summary>Latency by stage (ms)</summary><pre>${json(r.latency_ms)}</pre></details>
+    <details><summary>Trace</summary><pre>${json(r.trace)}</pre></details>
+    <p class="muted">${esc(r.disclaimer)}</p></div>`;
+  $(target).innerHTML = html;
+}
+async function runAsk() {
+  const q = $("question").value.trim();
+  if (q.length < 3) { $("ask-status").textContent = "Enter a question of at least 3 characters."; return; }
+  $("ask-btn").disabled = true; $("ask-status").textContent = "Retrieving evidence and generating a grounded answer…";
+  try {
+    const r = await api("POST", "/query", { query: q });
+    renderResponse(r, "Latest result");
+    $("ask-status").textContent = `Done in ${r.total_latency_ms} ms.`;
+  } catch (e) { $("ask-result").innerHTML = `<div class="banner err">${esc(e.message)}</div>`; $("ask-status").textContent = ""; }
+  finally { $("ask-btn").disabled = false; }
+}
+$("ask-btn").onclick = runAsk;
+$("question").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) runAsk(); });
+
+// ---------------------------------------------------------------- documents
+async function loadDocs() {
+  try {
+    const docs = await api("GET", "/documents");
+    if (!docs.length) { $("docs-table").innerHTML = `<tr><td class="muted">The library is empty. Load the sample corpus or upload a document.</td></tr>`; return; }
+    $("docs-table").innerHTML = `<tr><th>Document</th><th>Type</th><th>Status</th><th>Pages</th><th>Chunks</th><th>Metadata</th></tr>` +
+      docs.map(d => `<tr class="click" data-id="${esc(d.doc_id)}"><td>${esc(d.name)}</td><td>${esc(d.file_type.toUpperCase())}</td>
+        <td><span class="pill ${d.status === "ingested" ? "pass" : "fail"}">${esc(d.status)}</span>${d.error ? `<div class="muted">${esc(d.error)}</div>` : ""}</td>
+        <td>${d.pages}</td><td>${d.chunk_count}</td><td class="muted">${esc(Object.entries(d.metadata).slice(0, 3).map(([k, v]) => k + ": " + v).join("; "))}</td></tr>`).join("");
+    document.querySelectorAll("#docs-table tr.click").forEach(tr => tr.onclick = () => openDoc(tr.dataset.id));
+  } catch (e) { $("docs-table").innerHTML = `<tr><td class="err">${esc(e.message)}</td></tr>`; }
+}
+async function openDoc(id) {
+  const d = await api("GET", "/documents/" + encodeURIComponent(id));
+  $("doc-detail").innerHTML = `<div class="card"><h2>${esc(d.document.name)}</h2>
+    <details open><summary>Metadata</summary><pre>${json(d.document.metadata)}</pre></details>
+    ${d.chunks.map(c => `<details><summary>${esc(c.chunk_id)} · ${c.page ? "page " + c.page : "text"} · ${c.text.length} chars</summary><p>${esc(c.text)}</p></details>`).join("")}</div>`;
+}
+$("upload-btn").onclick = async () => {
+  const f = $("upload").files[0];
+  if (!f) { $("upload-msg").textContent = "Choose a PDF or TXT file first."; return; }
+  const fd = new FormData(); fd.append("file", f);
+  $("upload-msg").textContent = "Ingesting…";
+  try { const r = await fetch("/documents", { method: "POST", body: fd }); const body = await r.json();
+    if (!r.ok) throw new Error(body.detail || "Ingestion failed");
+    $("upload-msg").textContent = `Ingested ${body.name}: ${body.chunk_count} chunks.`; loadDocs(); loadHealth();
+  } catch (e) { $("upload-msg").textContent = e.message; }
+};
+$("sample-btn").onclick = async () => {
+  $("upload-msg").textContent = "Loading sample corpus…";
+  try { const r = await api("POST", "/corpus/sample"); $("upload-msg").textContent = `Loaded ${r.count} sample documents.`; loadDocs(); loadHealth(); }
+  catch (e) { $("upload-msg").textContent = e.message; }
+};
+
+// ---------------------------------------------------------------- evaluation
+function renderEval(report) {
+  const a = report.deterministic;
+  $("eval-result").innerHTML = `<div class="card"><div class="banner warn">${esc(a.mode)}</div>
+    <div class="grid">
+      <div class="metric"><div class="k">Cases passed</div><div class="v">${a.passed_cases} / ${a.total_cases}</div></div>
+      <div class="metric"><div class="k">Grounded answers</div><div class="v">${pct(a.grounded_answer_success_rate)}</div></div>
+      <div class="metric"><div class="k">Correct refusals</div><div class="v">${pct(a.correct_refusal_rate)}</div></div>
+      <div class="metric"><div class="k">Retrieval hit</div><div class="v">${pct(a.retrieval_relevance_hit_rate)}</div></div>
+      <div class="metric"><div class="k">Citation precision</div><div class="v">${pct(a.citation_precision)}</div></div>
+      <div class="metric"><div class="k">Citations verbatim</div><div class="v">${pct(a.citation_verbatim_rate)}</div></div>
+      <div class="metric"><div class="k">Schema validation</div><div class="v">${pct(a.schema_validation_pass_rate)}</div></div>
+      <div class="metric"><div class="k">Avg / p95 latency (ms)</div><div class="v">${a.avg_latency_ms} / ${a.p95_latency_ms}</div></div>
+    </div>
+    <p class="muted">Generated ${esc(report.generated_at)} · dataset ${esc(report.dataset_version)}</p></div>
+    <div class="card" style="overflow:auto"><table>
+      <tr><th>ID</th><th>Category</th><th>Expected</th><th>Actual</th><th>Result</th><th>Failed checks</th><th>Latency (ms)</th></tr>
+      ${report.cases.map(c => `<tr><td>${esc(c.id)}</td><td>${esc(c.category.replace(/_/g, " "))}</td><td>${esc(c.expected_status)}</td><td>${esc(c.actual_status)}</td>
+        <td><span class="pill ${c.passed ? "pass" : "fail"}">${c.passed ? "PASS" : "FAIL"}</span></td><td class="muted">${esc(c.failed_checks.join(", ") || "–")}</td><td>${c.latency_ms}</td></tr>`).join("")}
+    </table></div>`;
+}
+async function loadEval() {
+  try { renderEval(await api("GET", "/evaluations/latest")); $("eval-status").textContent = ""; }
+  catch { $("eval-result").innerHTML = ""; $("eval-status").textContent = "No evaluation has been run yet."; }
+}
+$("eval-btn").onclick = async () => {
+  $("eval-btn").disabled = true; $("eval-status").textContent = "Running 10 cases…";
+  try { renderEval(await api("POST", "/evaluations")); $("eval-status").textContent = "Done."; }
+  catch (e) { $("eval-status").textContent = e.message; }
+  finally { $("eval-btn").disabled = false; }
+};
+
+// ---------------------------------------------------------------- history
+async function loadHistory() {
+  try {
+    const runs = await api("GET", "/runs?limit=100");
+    if (!runs.length) { $("runs-table").innerHTML = `<tr><td class="muted">No queries have been run yet.</td></tr>`; return; }
+    $("runs-table").innerHTML = `<tr><th>Time (UTC)</th><th>Source</th><th>Query</th><th>Status</th><th>Validation</th><th>Latency (ms)</th></tr>` +
+      runs.map(r => `<tr class="click" data-id="${esc(r.run_id)}"><td>${esc(r.created_at)}</td><td>${esc(r.source)}</td><td>${esc(r.query)}</td><td>${esc(r.status)}</td><td>${esc(r.validation_status)}</td><td>${r.total_latency_ms}</td></tr>`).join("");
+    document.querySelectorAll("#runs-table tr.click").forEach(tr => tr.onclick = async () => {
+      const r = await api("GET", "/runs/" + encodeURIComponent(tr.dataset.id));
+      renderResponse(r, "Run " + r.query_id, "run-detail");
+      $("run-detail").scrollIntoView({ behavior: "smooth" });
+    });
+  } catch (e) { $("runs-table").innerHTML = `<tr><td class="err">${esc(e.message)}</td></tr>`; }
+}
+
+// ---------------------------------------------------------------- settings
+async function loadSettings() {
+  try {
+    const c = await api("GET", "/llm/config");
+    $("llm-config").innerHTML = `<table><tr><th>Provider</th><td>${esc(c.provider)}</td></tr>
+      <tr><th>Model</th><td>${esc(c.model)}</td></tr><tr><th>Key set</th><td>${c.api_key_set ? "yes (…" + esc(c.api_key_hint.slice(-4)) + ")" : "no"}</td></tr>
+      <tr><th>Source</th><td>${esc(c.source)}</td></tr></table>`;
+  } catch (e) { $("llm-config").textContent = e.message; }
+  try { const cfg = await api("GET", "/config"); $("config").innerHTML = `<pre>${json(cfg)}</pre>`; }
+  catch (e) { $("config").textContent = e.message; }
+}
+
+// ---------------------------------------------------------------- start
+loadHealth(); loadExamples(); loadHome();
+</script>
+</body>
+</html>

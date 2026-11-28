@@ -8,7 +8,10 @@ from __future__ import annotations
 import json
 from typing import Any, Literal
 
+from pathlib import Path
+
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 
@@ -63,10 +66,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {
             "service": "RAAPID grounded document intelligence (demonstration)",
             "disclaimer": "Synthetic data only. Not a clinical decision-making or autonomous coding tool.",
+            "app": "/app",
             "docs": "/docs",
             "health": "/health",
             "endpoints": ["/documents", "/query", "/runs", "/evaluations", "/examples", "/config"],
         }
+
+    @app.get("/app", include_in_schema=False)
+    def web_app() -> FileResponse:
+        return FileResponse(Path(__file__).parent / "web" / "index.html", media_type="text/html")
 
     @app.get("/health")
     def health() -> dict[str, Any]:

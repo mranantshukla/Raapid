@@ -26,6 +26,13 @@ It runs fully offline by default, using a deterministic **mock LLM**. Every mock
 
 For a reviewer-oriented summary with measured results and known limitations, see [docs/RECRUITER_OVERVIEW.md](docs/RECRUITER_OVERVIEW.md).
 
+## Online
+
+- **Web app (no install):** https://raapid-api.vercel.app/app
+- **API docs:** https://raapid-api.vercel.app/docs
+
+The public deployment is protected by Vercel Authentication, so it opens for signed-in members of the owning Vercel team. To make it public, turn off Vercel Authentication in the Vercel project settings.
+
 ## Quick start
 
 One command starts the backend and the UI together:
