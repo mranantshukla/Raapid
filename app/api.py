@@ -50,6 +50,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["*"], allow_headers=["*"],
     )
 
+    @app.get("/")
+    def root() -> dict[str, Any]:
+        return {
+            "service": "RAAPID grounded document intelligence (demonstration)",
+            "disclaimer": "Synthetic data only. Not a clinical decision-making or autonomous coding tool.",
+            "docs": "/docs",
+            "health": "/health",
+            "endpoints": ["/documents", "/query", "/runs", "/evaluations", "/examples", "/config"],
+        }
+
     @app.get("/health")
     def health() -> dict[str, Any]:
         return {"status": "ok", "mode": "mock" if settings.is_mock else "live",
