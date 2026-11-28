@@ -8,12 +8,14 @@ from __future__ import annotations
 import json
 import threading
 import uuid
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from app.config import Settings, get_settings
 from app.guardrails import redact_phi
+from app.llm import LLMError, build_llm
 from app.ingestion import doc_id_for, ingest_bytes
 from app.models import DocumentRecord, QueryResponse
 from app.pipeline import QueryPipeline
@@ -31,6 +33,8 @@ class RaapidService:
         self.tools = ToolRunner(timeout_s=self.settings.tool_timeout_s)
         self.pipeline = QueryPipeline(self.settings, self.index, self.tools, self._corpus_texts)
         self._write_lock = threading.Lock()
+        # Runtime LLM override set from the UI/API. Held in memory only; the API key is never written to disk or returned.
+        self._llm_override: dict[str, Any] | None = None
         self._reload_index()
 
     # ------------------------------------------------------------------ corpus
@@ -107,9 +111,80 @@ class RaapidService:
         return deleted
 
     # ------------------------------------------------------------------ queries
+    # ------------------------------------------------------------------ LLM configuration
+    def llm_settings(self) -> dict[str, Any]:
+        base = self.settings
+        o = self._llm_override or {}
+        return {
+            "provider": o.get("provider", base.llm_provider),
+            "base_url": o.get("base_url", base.llm_base_url),
+            "model": o.get("model", base.llm_model),
+            "api_key": o.get("api_key", base.llm_api_key),
+            "source": "runtime" if self._llm_override else "environment",
+        }
+
+    def set_llm_config(self, provider: str, base_url: str | None = None, model: str | None = None,
+                       api_key: str | None = None) -> dict[str, Any]:
+        if provider not in {"mock", "openai_compatible"}:
+            raise ValueError("provider must be 'mock' or 'openai_compatible'")
+        if provider == "openai_compatible" and not base_url:
+            raise ValueError("base_url is required for an OpenAI-compatible provider")
+        current_key = (self._llm_override or {}).get("api_key")
+        override = {
+            "provider": provider,
+            "base_url": (base_url or "").rstrip("/") or None,
+            "model": model or self.settings.llm_model,
+            # None keeps the previous key; "" clears it (needed for local models that take no key).
+            "api_key": current_key if api_key is None else (api_key.strip() or None),
+        }
+        with self._write_lock:
+            self._llm_override = override
+        return self.public_llm_config()
+
+    def clear_llm_config(self) -> dict[str, Any]:
+        with self._write_lock:
+            self._llm_override = None
+        return self.public_llm_config()
+
+    def public_llm_config(self) -> dict[str, Any]:
+        cfg = self.llm_settings()
+        key = cfg["api_key"]
+        return {
+            "provider": cfg["provider"],
+            "base_url": cfg["base_url"] if cfg["provider"] == "openai_compatible" else None,
+            "model": cfg["model"],
+            "api_key_set": bool(key),
+            "api_key_hint": f"...{key[-4:]}" if key else None,  # last four characters only
+            "source": cfg["source"],
+            "is_mock": cfg["provider"] == "mock",
+        }
+
+    def test_llm_connection(self) -> dict[str, Any]:
+        cfg = self._effective_settings()
+        started = datetime.now(timezone.utc)
+        try:
+            llm = build_llm(cfg)
+            resp = llm.chat([{"role": "user", "content": "Reply with the single word OK."}], tools=None)
+        except LLMError as exc:
+            return {"ok": False, "error_code": exc.code, "error": str(exc)}
+        except Exception as exc:  # network or configuration problem; report the type only, never the key
+            return {"ok": False, "error_code": "llm_error", "error": type(exc).__name__}
+        return {"ok": True, "model": resp.model, "latency_ms": round((datetime.now(timezone.utc) - started).total_seconds() * 1000, 1),
+                "reply_chars": len(resp.content or "")}
+
+    def _effective_settings(self) -> Settings:
+        cfg = self.llm_settings()
+        return replace(self.settings, llm_provider=cfg["provider"], llm_base_url=cfg["base_url"],
+                       llm_model=cfg["model"], llm_api_key=cfg["api_key"])
+
+    def _pipeline(self) -> QueryPipeline:
+        if self._llm_override is None:
+            return self.pipeline
+        return QueryPipeline(self._effective_settings(), self.index, self.tools, self._corpus_texts)
+
     def query(self, query: str, faults: dict[str, Any] | None = None, source: str = "api",
               allow_faults: bool | None = None) -> QueryResponse:
-        response = self.pipeline.run(query, faults=faults, allow_faults=allow_faults)
+        response = self._pipeline().run(query, faults=faults, allow_faults=allow_faults)
         self._record(response, source)
         return response
 

@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT))
 
 os.environ.setdefault("DATA_DIR", "/tmp/raapid-data")
 os.environ.setdefault("ALLOW_FAULT_INJECTION", "false")
+os.environ.setdefault("ALLOW_LLM_CONFIG_UPDATES", "false")  # no remote changes to model endpoint or key on the public deployment
 
 from app.api import create_app  # noqa: E402
 from app.config import get_settings  # noqa: E402

@@ -6,7 +6,7 @@ All endpoints return JSON. The disclaimer is included in every query response.
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -17,6 +17,14 @@ from app.evaluation import CASES_PATH, RESULTS_DIR, REPORT_PATH, run_evaluation,
 from app.service import RaapidService
 
 ALLOWED_FAULTS = {"malformed_json", "unexpected_field", "rate_limit", "tool_delay_s"}
+
+
+class LLMConfigBody(BaseModel):
+    provider: Literal["mock", "openai_compatible"]
+    base_url: str | None = Field(default=None, max_length=300, pattern=r"^https?://\S+$")
+    model: str | None = Field(default=None, max_length=120)
+    # Write-only: accepted here, never returned. Omit to keep the current key; send "" to clear it.
+    api_key: str | None = Field(default=None, max_length=300)
 
 
 class QueryRequest(BaseModel):
@@ -74,6 +82,32 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         spec = json.loads(CASES_PATH.read_text(encoding="utf-8"))
         return [{"id": c["id"], "category": c["category"], "query": c["query"], "faults": c.get("faults", {})}
                 for c in spec["cases"]]
+
+    # ------------------------------------------------------------------ LLM configuration
+    def _require_llm_config_updates() -> None:
+        if not settings.allow_llm_config_updates:
+            raise HTTPException(status_code=403, detail="LLM configuration changes are disabled on this deployment")
+
+    @app.get("/llm/config")
+    def get_llm_config() -> dict[str, Any]:
+        return service.public_llm_config()
+
+    @app.put("/llm/config")
+    def put_llm_config(body: LLMConfigBody) -> dict[str, Any]:
+        _require_llm_config_updates()
+        try:
+            return service.set_llm_config(body.provider, body.base_url, body.model, body.api_key)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.delete("/llm/config")
+    def delete_llm_config() -> dict[str, Any]:
+        _require_llm_config_updates()
+        return service.clear_llm_config()
+
+    @app.post("/llm/test")
+    def test_llm() -> dict[str, Any]:
+        return service.test_llm_connection()
 
     # ------------------------------------------------------------------ documents
     @app.get("/documents")

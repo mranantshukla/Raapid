@@ -73,6 +73,23 @@ The PDF is committed. To rebuild it: `python scripts/make_sample_pdf.py`.
 
 ## Using a live LLM
 
+### Option A: enter your own key in the UI (recommended)
+
+Open **Model Settings** in the sidebar. Choose a provider, enter the base URL and model name, paste your key, then click **Save** and **Test connection**. The key is held in server memory only: it is never written to disk, never returned by the API (only its last four characters are shown), and cleared on restart. **Reset to server default** returns to the mock.
+
+Keys must come from your own account with the provider. This app does not obtain, create, or search for keys on your behalf.
+
+### Option B: free local model, no key (Ollama)
+
+1. Install Ollama and pull a model, for example `ollama pull llama3.2`.
+2. In **Model Settings**, pick the preset *Local open-source model via Ollama*, set the model name to the one you pulled, and click **Save**.
+3. Click **Test connection**.
+
+The API must run on the same machine as Ollama for `localhost` to work. The Vercel deployment cannot reach your laptop, and it has runtime configuration disabled (`ALLOW_LLM_CONFIG_UPDATES=false`). Local-model compatibility with the structured-output path has not been tested in this repository.
+
+### Option C: environment variables
+
+
 The default provider is `mock`. To use any OpenAI-compatible endpoint, set environment variables. Do not commit keys.
 
 ```bash

@@ -66,7 +66,7 @@ def sidebar() -> str:
     st.sidebar.caption("Grounded document intelligence · demo")
     page = st.sidebar.radio(
         "Navigate",
-        ["Document Library", "Query Workspace", "Evaluation", "Execution History"],
+        ["Document Library", "Query Workspace", "Evaluation", "Execution History", "Model Settings"],
         label_visibility="collapsed",
     )
     info = health()
@@ -345,6 +345,66 @@ def page_history() -> None:
         st.error(body)
 
 
+PRESETS = {
+    "Mock (offline, no key)": ("mock", "", ""),
+    "Local open-source model via Ollama (no key)": ("openai_compatible", "http://localhost:11434/v1", ""),
+    "Custom OpenAI-compatible endpoint": ("openai_compatible", "", ""),
+}
+
+
+def page_model_settings() -> None:
+    st.header("Model Settings")
+    st.caption(
+        "Choose the model that answers questions. The key you enter is kept in this server's memory only. "
+        "It is never written to disk and never shown again. Restarting the server clears it."
+    )
+    ok, current = api("GET", "/llm/config")
+    if not ok:
+        st.error(current)
+        return
+    st.subheader("Current")
+    key_text = f"key {current['api_key_hint']}" if current["api_key_set"] else "no key"
+    if current["is_mock"]:
+        st.info("Using the **mock** model (deterministic, offline). Results are not model performance.")
+    else:
+        st.success(f"Using **{current['model']}** at `{current['base_url']}` ({key_text}, source: {current['source']}).")
+
+    st.subheader("Change")
+    preset = st.selectbox("Preset", list(PRESETS), key="preset")
+    default_provider, default_url, _ = PRESETS[preset]
+    provider = st.radio("Provider", ["mock", "openai_compatible"], index=0 if default_provider == "mock" else 1,
+                        horizontal=True, key=f"provider_{preset}")
+    base_url = st.text_input("Base URL (OpenAI-compatible)", value=default_url, key=f"url_{preset}",
+                             placeholder="https://your-provider.example/v1",
+                             help="The server calls this address. Local models only work when the server runs on the same machine.")
+    model = st.text_input("Model name", value=current.get("model") or "", key=f"model_{preset}",
+                          help="The exact model identifier the endpoint expects, for example one you pulled with Ollama.")
+    api_key = st.text_input("API key (leave blank for local models)", type="password", key=f"key_{preset}",
+                            help="Issued to your own account by the provider. Not stored on disk.")
+
+    col_save, col_test, col_reset = st.columns(3)
+    if col_save.button("Save", type="primary"):
+        body: dict[str, Any] = {"provider": provider, "base_url": base_url or None, "model": model or None}
+        if api_key:
+            body["api_key"] = api_key
+        elif provider == "mock" or not current["api_key_set"]:
+            body["api_key"] = ""
+        ok, res = api("PUT", "/llm/config", json=body)
+        st.success("Saved.") if ok else st.error(res)
+        st.rerun() if ok else None
+    if col_test.button("Test connection"):
+        with st.spinner("Sending a test request..."):
+            ok, res = api("POST", "/llm/test", timeout=90.0)
+        if ok and res.get("ok"):
+            st.success(f"Connected: model {res['model']} replied in {res['latency_ms']} ms.")
+        else:
+            st.error(f"Connection failed ({res.get('error_code', 'error')}): {res.get('error', res)}")
+    if col_reset.button("Reset to server default"):
+        ok, res = api("DELETE", "/llm/config")
+        st.success("Reset.") if ok else st.error(res)
+        st.rerun() if ok else None
+
+
 page = sidebar()
 st.title("Grounded Clinical & Policy Document Intelligence")
 st.caption("Synthetic-data MVP for the RAAPID Applied AI Engineer assignment.")
@@ -354,5 +414,7 @@ elif page == "Query Workspace":
     page_query()
 elif page == "Evaluation":
     page_evaluation()
+elif page == "Model Settings":
+    page_model_settings()
 else:
     page_history()

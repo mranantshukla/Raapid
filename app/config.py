@@ -46,6 +46,7 @@ class Settings:
     tool_timeout_s: float = field(default_factory=lambda: float(os.getenv("TOOL_TIMEOUT_S", "2")))
     redact_logs: bool = field(default_factory=lambda: _env_bool("REDACT_LOGS", True))
     allow_fault_injection: bool = field(default_factory=lambda: _env_bool("ALLOW_FAULT_INJECTION", True))
+    allow_llm_config_updates: bool = field(default_factory=lambda: _env_bool("ALLOW_LLM_CONFIG_UPDATES", True))
 
     # Storage
     data_dir: Path = field(default_factory=lambda: Path(os.getenv("DATA_DIR", str(ROOT / "data"))))
