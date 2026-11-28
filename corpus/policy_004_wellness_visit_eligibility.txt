@@ -1,0 +1,9 @@
+Document-Type: Clinic policy
+Synthetic-Data: yes
+Policy-Version: CP-AWV-2024-v1
+Effective-Date: 2024-01-01
+Status: Current
+
+Annual wellness visit eligibility.
+A patient is eligible for an annual wellness visit when at least 11 full months have passed since the last completed annual wellness visit.
+Eligibility is checked against the scheduling system before the visit is booked.

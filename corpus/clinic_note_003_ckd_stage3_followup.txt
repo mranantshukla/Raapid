@@ -1,0 +1,15 @@
+Document-Type: Clinical note
+Synthetic-Data: yes
+Encounter-Date: 2024-06-20
+Clinic: Synthetic Family Clinic (fictional)
+Patient: Synthetic Patient C
+MRN: SYN-100555
+
+Reason for visit: Kidney function review.
+
+Assessment: Chronic kidney disease, stage 3a. The most recent eGFR was 52 mL/min/1.73 m2 on 2024-06-18.
+The treating physician documented the stage at this face-to-face visit.
+Urine albumin-to-creatinine ratio was 45 mg/g and was reviewed with the patient.
+Plan: Continue the ACE inhibitor. Nephrology referral is not required at this time. Repeat eGFR in six months.
+
+Diagnosis code referenced in this note: N18.31 (chronic kidney disease, stage 3a).

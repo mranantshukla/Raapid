@@ -1,0 +1,15 @@
+Document-Type: Clinical note
+Synthetic-Data: yes
+Encounter-Date: 2024-05-14
+Clinic: Synthetic Family Clinic (fictional)
+Patient: Synthetic Patient B
+MRN: SYN-100871
+
+Reason for visit: Hypertension follow-up.
+
+Assessment: Essential hypertension, reported as controlled by the patient.
+Medication: Lisinopril 10 mg by mouth once daily was continued.
+Blood pressure: The nursing intake sheet for this visit was not scanned into the record, so no office blood pressure reading is documented in this note.
+Plan: Return in three months. A home blood pressure log was requested.
+
+Diagnosis code referenced in this note: I10 (essential primary hypertension).

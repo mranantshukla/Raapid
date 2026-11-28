@@ -1,0 +1,17 @@
+Document-Type: Clinical note
+Synthetic-Data: yes
+Encounter-Date: 2024-03-02
+Clinic: Synthetic Family Clinic (fictional)
+Patient: Synthetic Patient A
+MRN: SYN-100234
+
+Reason for visit: Routine diabetes follow-up.
+
+Assessment: Type 2 diabetes mellitus with diabetic chronic kidney disease, stage 3a. The condition was monitored at this visit.
+HbA1c was 8.1 percent on 2024-03-02, above the clinic goal of 7.0 percent.
+
+Medication: Metformin 500 mg by mouth twice daily was continued. The dose was not changed because eGFR 52 permits metformin at this dose under clinic protocol.
+Counseling: Diet counseling was provided. The diabetic foot examination was normal.
+Plan: Repeat HbA1c in three months. Check urine albumin-to-creatinine ratio at the next visit.
+
+Diagnosis codes referenced in this note: E11.22 (type 2 diabetes mellitus with diabetic chronic kidney disease) and N18.31 (chronic kidney disease, stage 3a).

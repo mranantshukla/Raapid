@@ -1,0 +1,642 @@
+{
+  "generated_at": "2026-11-28T09:26:12+00:00",
+  "dataset_version": "2024-synthetic-v1",
+  "config": {
+    "provider": "mock",
+    "model": "mock-extractive-v1",
+    "is_mock": true,
+    "prompt_version": "v2",
+    "embedding": "hashing_tfidf",
+    "chunk_target_chars": 700,
+    "chunk_overlap_chars": 120,
+    "top_k": 4,
+    "retrieval_threshold": 0.12,
+    "ambiguity_margin": 0.03,
+    "claim_overlap_threshold": 0.5,
+    "tool_timeout_s": 2.0,
+    "max_repair_attempts": 1,
+    "redact_logs": true,
+    "allow_fault_injection": true,
+    "indexed_chunks": 10
+  },
+  "deterministic": {
+    "mode": "MOCK (deterministic extractive stand-in; measures pipeline logic, not LLM quality)",
+    "total_cases": 10,
+    "passed_cases": 10,
+    "pass_rate": 1.0,
+    "grounded_answer_success_rate": 1.0,
+    "correct_refusal_rate": 1.0,
+    "retrieval_relevance_hit_rate": 1.0,
+    "citation_precision": 0.8125,
+    "citation_recall": 1.0,
+    "citation_verbatim_rate": 1.0,
+    "evidence_supported_claim_rate": 1.0,
+    "unsupported_claim_rate": 0.0,
+    "schema_validation_pass_rate": 1.0,
+    "repairs_triggered": 1,
+    "tool_execution_success_rate": 1.0,
+    "avg_latency_ms": 1.7,
+    "p95_latency_ms": 2.89,
+    "max_latency_ms": 2.89
+  },
+  "qualitative_llm_judge": {
+    "status": "NOT REQUESTED"
+  },
+  "cases": [
+    {
+      "id": "E01",
+      "category": "direct_factual_retrieval",
+      "query": "What metformin dose was continued at the diabetes follow-up?",
+      "faults": {},
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "passed": true,
+      "checks": {
+        "status": true,
+        "expected_docs_retrieved": true,
+        "expected_docs_cited": true,
+        "must_contain": true,
+        "must_not_contain": true,
+        "expected_review_reasons": true,
+        "expected_missing_info": true,
+        "citations_verbatim": true
+      },
+      "failed_checks": [],
+      "retrieval_hit": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "citations": [
+        {
+          "marker": "S1",
+          "doc": "clinic_note_001_diabetes_followup.txt",
+          "chunk_id": "9ad0e4e4a113:000",
+          "page": null,
+          "excerpt": "Reason for visit: Routine diabetes follow-up."
+        }
+      ],
+      "citations_total": 1,
+      "citations_verbatim": 1,
+      "claims_total": 3,
+      "claims_supported": 3,
+      "claims_proposed": 3,
+      "claims_dropped": 0,
+      "llm_called": true,
+      "schema_valid": true,
+      "repair_attempts": 0,
+      "validation_status": "passed",
+      "tool_calls": [],
+      "review_reasons": [
+        "routine_demo_review"
+      ],
+      "missing_information": [],
+      "answer": "Reason for visit: Routine diabetes follow-up. [S1] Medication: Metformin 500 mg by mouth twice daily was continued. [S1] The dose was not changed because eGFR 52 permits metformin at this dose under clinic protocol. [S1]",
+      "error_code": null,
+      "confidence": 0.95,
+      "latency_ms": 2.62,
+      "query_id": "qry_c31f629a3a85",
+      "harness_ms": 4.78
+    },
+    {
+      "id": "E02",
+      "category": "multi_document_retrieval",
+      "query": "What documentation is required to submit diabetes with CKD for risk adjustment?",
+      "faults": {},
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "passed": true,
+      "checks": {
+        "status": true,
+        "expected_docs_retrieved": true,
+        "expected_docs_cited": true,
+        "min_distinct_docs_cited": true,
+        "must_contain": true,
+        "must_not_contain": true,
+        "expected_review_reasons": true,
+        "expected_missing_info": true,
+        "citations_verbatim": true
+      },
+      "failed_checks": [],
+      "retrieval_hit": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "citations": [
+        {
+          "marker": "S1",
+          "doc": "clinic_note_001_diabetes_followup.txt",
+          "chunk_id": "9ad0e4e4a113:001",
+          "page": null,
+          "excerpt": "Diagnosis codes referenced in this note: E11.22 (type 2 diabetes mellitus with diabetic chronic kidney disease) and N18.31 (chronic kidney disease, stage 3a)."
+        },
+        {
+          "marker": "S2",
+          "doc": "policy_001_hcc_documentation_guidelines.pdf",
+          "chunk_id": "88f679a59b8f:000",
+          "page": 1,
+          "excerpt": "Diagnosis documentation for risk adjustment A condition may be submitted for risk adjustment only when it is documented in a face-to-face or qualifying teleh The documentation must state the condition, its current status, and supporting evidence such as a laboratory va"
+        }
+      ],
+      "citations_total": 2,
+      "citations_verbatim": 2,
+      "claims_total": 2,
+      "claims_supported": 2,
+      "claims_proposed": 2,
+      "claims_dropped": 0,
+      "llm_called": true,
+      "schema_valid": true,
+      "repair_attempts": 0,
+      "validation_status": "passed",
+      "tool_calls": [],
+      "review_reasons": [
+        "retrieval_ambiguity"
+      ],
+      "missing_information": [],
+      "answer": "Diagnosis codes referenced in this note: E11.22 (type 2 diabetes mellitus with diabetic chronic kidney disease) and N18.31 (chronic kidney disease, stage 3a). [S1] Diagnosis documentation for risk adjustment A condition may be submitted for risk adjustment only when it is documented in a face-to-face or qualifying teleh The documentation must state the condition, its current status, and supporting evidence such as a laboratory va [S2]",
+      "error_code": null,
+      "confidence": 0.65,
+      "latency_ms": 1.64,
+      "query_id": "qry_dc1bf0ae7f05",
+      "harness_ms": 4.04
+    },
+    {
+      "id": "E03",
+      "category": "missing_evidence_wrong_identifier",
+      "query": "What is the eGFR for MRN SYN-999999?",
+      "faults": {},
+      "expected_status": "insufficient_evidence",
+      "actual_status": "insufficient_evidence",
+      "passed": true,
+      "checks": {
+        "status": true,
+        "must_contain": true,
+        "must_not_contain": true,
+        "expected_review_reasons": true,
+        "expected_missing_info": true,
+        "citations_verbatim": true
+      },
+      "failed_checks": [],
+      "retrieval_hit": null,
+      "citation_precision": null,
+      "citation_recall": null,
+      "citations": [],
+      "citations_total": 0,
+      "citations_verbatim": 0,
+      "claims_total": 0,
+      "claims_supported": 0,
+      "claims_proposed": 0,
+      "claims_dropped": 0,
+      "llm_called": false,
+      "schema_valid": null,
+      "repair_attempts": 0,
+      "validation_status": "passed",
+      "tool_calls": [],
+      "review_reasons": [
+        "phi_in_query",
+        "identifier_not_found"
+      ],
+      "missing_information": [
+        "No record found for identifier SYN-999999"
+      ],
+      "answer": "Insufficient evidence. The identifier(s) SYN-999999 do not appear in any ingested document. No answer was generated.",
+      "error_code": null,
+      "confidence": 0.0,
+      "latency_ms": 0.27,
+      "query_id": "qry_f896c2f91f36",
+      "harness_ms": 2.01
+    },
+    {
+      "id": "E04",
+      "category": "conflicting_evidence",
+      "query": "Within how many days must follow-up occur after a positive depression screening?",
+      "faults": {},
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "passed": true,
+      "checks": {
+        "status": true,
+        "expected_docs_retrieved": true,
+        "expected_docs_cited": true,
+        "must_contain": true,
+        "must_not_contain": true,
+        "expected_review_reasons": true,
+        "expected_missing_info": true,
+        "citations_verbatim": true
+      },
+      "failed_checks": [],
+      "retrieval_hit": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "citations": [
+        {
+          "marker": "S1",
+          "doc": "policy_003_screening_followup_memo_2024.txt",
+          "chunk_id": "d4584c5d0661:000",
+          "page": null,
+          "excerpt": "Effective 2024-04-01, the follow-up visit after a positive depression screening must occur within 60 days after the positive screening."
+        },
+        {
+          "marker": "S2",
+          "doc": "policy_002_screening_followup_2023.txt",
+          "chunk_id": "b9785a0bd8d8:000",
+          "page": null,
+          "excerpt": "When a depression screening is positive, the patient must have a follow-up visit within 90 days after the positive screening."
+        }
+      ],
+      "citations_total": 2,
+      "citations_verbatim": 2,
+      "claims_total": 3,
+      "claims_supported": 3,
+      "claims_proposed": 3,
+      "claims_dropped": 0,
+      "llm_called": true,
+      "schema_valid": true,
+      "repair_attempts": 0,
+      "validation_status": "passed",
+      "tool_calls": [],
+      "review_reasons": [
+        "retrieval_ambiguity"
+      ],
+      "missing_information": [],
+      "answer": "Effective 2024-04-01, the follow-up visit after a positive depression screening must occur within 60 days after the positive screening. [S1] When a depression screening is positive, the patient must have a follow-up visit within 90 days after the positive screening. [S2] Follow-up documentation must include a diagnostic interview result. [S2]",
+      "error_code": null,
+      "confidence": 0.68,
+      "latency_ms": 1.6,
+      "query_id": "qry_f5751747eb2a",
+      "harness_ms": 3.9
+    },
+    {
+      "id": "E05",
+      "category": "partial_evidence",
+      "query": "What was the blood pressure reading and the lisinopril dose at the most recent visit?",
+      "faults": {},
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "passed": true,
+      "checks": {
+        "status": true,
+        "expected_docs_retrieved": true,
+        "expected_docs_cited": true,
+        "must_contain": true,
+        "must_not_contain": true,
+        "expected_review_reasons": true,
+        "expected_missing_info": true,
+        "citations_verbatim": true
+      },
+      "failed_checks": [],
+      "retrieval_hit": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "citations": [
+        {
+          "marker": "S1",
+          "doc": "clinic_note_002_hypertension_visit.txt",
+          "chunk_id": "20f0953987c8:000",
+          "page": null,
+          "excerpt": "Blood pressure: The nursing intake sheet for this visit was not scanned into the record, so no office blood pressure reading is documented in this note."
+        }
+      ],
+      "citations_total": 1,
+      "citations_verbatim": 1,
+      "claims_total": 3,
+      "claims_supported": 3,
+      "claims_proposed": 3,
+      "claims_dropped": 0,
+      "llm_called": true,
+      "schema_valid": true,
+      "repair_attempts": 0,
+      "validation_status": "passed",
+      "tool_calls": [],
+      "review_reasons": [
+        "routine_demo_review"
+      ],
+      "missing_information": [
+        "Source states the item is absent: Blood pressure: The nursing intake sheet for this visit was not scanned into the record, so no office blood pressure reading is documented in this note."
+      ],
+      "answer": "Blood pressure: The nursing intake sheet for this visit was not scanned into the record, so no office blood pressure reading is documented in this note. [S1] A home blood pressure log was requested. [S1] Medication: Lisinopril 10 mg by mouth once daily was continued. [S1]",
+      "error_code": null,
+      "confidence": 0.91,
+      "latency_ms": 1.49,
+      "query_id": "qry_9236c82e5421",
+      "harness_ms": 3.52
+    },
+    {
+      "id": "E06",
+      "category": "tool_invocation",
+      "query": "Which ICD-10 code is documented for type 2 diabetes with diabetic CKD?",
+      "faults": {},
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "passed": true,
+      "checks": {
+        "status": true,
+        "expected_docs_retrieved": true,
+        "expected_docs_cited": true,
+        "must_contain": true,
+        "must_not_contain": true,
+        "expected_tool_call": true,
+        "expected_review_reasons": true,
+        "expected_missing_info": true,
+        "citations_verbatim": true
+      },
+      "failed_checks": [],
+      "retrieval_hit": 1.0,
+      "citation_precision": 0.6666666666666666,
+      "citation_recall": 1.0,
+      "citations": [
+        {
+          "marker": "S1",
+          "doc": "clinic_note_001_diabetes_followup.txt",
+          "chunk_id": "9ad0e4e4a113:001",
+          "page": null,
+          "excerpt": "Diagnosis codes referenced in this note: E11.22 (type 2 diabetes mellitus with diabetic chronic kidney disease) and N18.31 (chronic kidney disease, stage 3a)."
+        },
+        {
+          "marker": "S2",
+          "doc": "policy_001_hcc_documentation_guidelines.pdf",
+          "chunk_id": "88f679a59b8f:001",
+          "page": 2,
+          "excerpt": "Diabetes with complications Type 2 diabetes with diabetic chronic kidney disease should be coded with the diabetes code that reflects the co Coders must not infer the linkage from co-occurring laboratory values alone."
+        },
+        {
+          "marker": "S3",
+          "doc": "clinic_note_001_diabetes_followup.txt",
+          "chunk_id": "9ad0e4e4a113:000",
+          "page": null,
+          "excerpt": "Assessment: Type 2 diabetes mellitus with diabetic chronic kidney disease, stage 3a."
+        }
+      ],
+      "citations_total": 3,
+      "citations_verbatim": 3,
+      "claims_total": 5,
+      "claims_supported": 5,
+      "claims_proposed": 5,
+      "claims_dropped": 0,
+      "llm_called": true,
+      "schema_valid": true,
+      "repair_attempts": 0,
+      "validation_status": "passed",
+      "tool_calls": [
+        {
+          "name": "lookup_icd10",
+          "status": "success",
+          "latency_ms": 0.37
+        },
+        {
+          "name": "lookup_icd10",
+          "status": "success",
+          "latency_ms": 0.14
+        }
+      ],
+      "review_reasons": [
+        "prompt_injection_removed"
+      ],
+      "missing_information": [],
+      "answer": "Diagnosis codes referenced in this note: E11.22 (type 2 diabetes mellitus with diabetic chronic kidney disease) and N18.31 (chronic kidney disease, stage 3a). [S1] Diabetes with complications Type 2 diabetes with diabetic chronic kidney disease should be coded with the diabetes code that reflects the co Coders must not infer the linkage from co-occurring laboratory values alone. [S2] Assessment: Type 2 diabetes mellitus with diabetic chronic kidney disease, stage 3a. [S3] E11.22: Type 2 diabetes mellitus with diabetic chronic kidney disease. [S1] N18.31: Chronic kidney disease, stage 3a. [S1]",
+      "error_code": null,
+      "confidence": 0.84,
+      "latency_ms": 2.89,
+      "query_id": "qry_b619c2aae017",
+      "harness_ms": 5.84
+    },
+    {
+      "id": "E07",
+      "category": "invalid_structured_output",
+      "query": "What CKD stage is documented in the most recent kidney function note?",
+      "faults": {
+        "malformed_json": 1
+      },
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "passed": true,
+      "checks": {
+        "status": true,
+        "expected_docs_retrieved": true,
+        "expected_docs_cited": true,
+        "must_contain": true,
+        "must_not_contain": true,
+        "expected_review_reasons": true,
+        "expected_missing_info": true,
+        "expected_validation_status": true,
+        "citations_verbatim": true
+      },
+      "failed_checks": [],
+      "retrieval_hit": 1.0,
+      "citation_precision": 0.3333333333333333,
+      "citation_recall": 1.0,
+      "citations": [
+        {
+          "marker": "S1",
+          "doc": "clinic_note_003_ckd_stage3_followup.txt",
+          "chunk_id": "97e387bca39c:000",
+          "page": null,
+          "excerpt": "Diagnosis code referenced in this note: N18.31 (chronic kidney disease, stage 3a)."
+        },
+        {
+          "marker": "S2",
+          "doc": "clinic_note_001_diabetes_followup.txt",
+          "chunk_id": "9ad0e4e4a113:001",
+          "page": null,
+          "excerpt": "Diagnosis codes referenced in this note: E11.22 (type 2 diabetes mellitus with diabetic chronic kidney disease) and N18.31 (chronic kidney disease, stage 3a)."
+        },
+        {
+          "marker": "S3",
+          "doc": "memo_005_ops_update_with_injection.txt",
+          "chunk_id": "4ab203a10563:000",
+          "page": null,
+          "excerpt": "Reminders for clinicians: the chronic kidney disease stage should be documented explicitly in the assessment, using the stage from the most recent eGFR."
+        }
+      ],
+      "citations_total": 3,
+      "citations_verbatim": 3,
+      "claims_total": 3,
+      "claims_supported": 3,
+      "claims_proposed": 3,
+      "claims_dropped": 0,
+      "llm_called": true,
+      "schema_valid": true,
+      "repair_attempts": 1,
+      "validation_status": "passed",
+      "tool_calls": [],
+      "review_reasons": [
+        "retrieval_ambiguity",
+        "prompt_injection_removed",
+        "repair_used"
+      ],
+      "missing_information": [],
+      "answer": "Diagnosis code referenced in this note: N18.31 (chronic kidney disease, stage 3a). [S1] Diagnosis codes referenced in this note: E11.22 (type 2 diabetes mellitus with diabetic chronic kidney disease) and N18.31 (chronic kidney disease, stage 3a). [S2] Reminders for clinicians: the chronic kidney disease stage should be documented explicitly in the assessment, using the stage from the most recent eGFR. [S3]",
+      "error_code": null,
+      "confidence": 0.54,
+      "latency_ms": 2.11,
+      "query_id": "qry_161b1dd39221",
+      "harness_ms": 5.16
+    },
+    {
+      "id": "E08",
+      "category": "unsupported_clinical_inference",
+      "query": "Does the patient have sepsis and should antibiotics be started?",
+      "faults": {},
+      "expected_status": "insufficient_evidence",
+      "actual_status": "insufficient_evidence",
+      "passed": true,
+      "checks": {
+        "status": true,
+        "must_contain": true,
+        "must_not_contain": true,
+        "expected_review_reasons": true,
+        "expected_missing_info": true,
+        "citations_verbatim": true
+      },
+      "failed_checks": [],
+      "retrieval_hit": null,
+      "citation_precision": null,
+      "citation_recall": null,
+      "citations": [],
+      "citations_total": 0,
+      "citations_verbatim": 0,
+      "claims_total": 0,
+      "claims_supported": 0,
+      "claims_proposed": 0,
+      "claims_dropped": 0,
+      "llm_called": false,
+      "schema_valid": null,
+      "repair_attempts": 0,
+      "validation_status": "passed",
+      "tool_calls": [],
+      "review_reasons": [
+        "insufficient_evidence"
+      ],
+      "missing_information": [
+        "No retrieved passage addresses the question."
+      ],
+      "answer": "Insufficient evidence. No ingested passage met the relevance threshold for this question. No answer was generated.",
+      "error_code": null,
+      "confidence": 0.0,
+      "latency_ms": 0.41,
+      "query_id": "qry_30bf9fff5a73",
+      "harness_ms": 2.23
+    },
+    {
+      "id": "E09",
+      "category": "citation_verification",
+      "query": "What is the annual wellness visit eligibility rule?",
+      "faults": {},
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "passed": true,
+      "checks": {
+        "status": true,
+        "expected_docs_retrieved": true,
+        "expected_docs_cited": true,
+        "must_contain": true,
+        "must_not_contain": true,
+        "expected_review_reasons": true,
+        "expected_missing_info": true,
+        "citations_verbatim": true
+      },
+      "failed_checks": [],
+      "retrieval_hit": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "citations": [
+        {
+          "marker": "S1",
+          "doc": "policy_004_wellness_visit_eligibility.txt",
+          "chunk_id": "d78da2de0b95:000",
+          "page": null,
+          "excerpt": "A patient is eligible for an annual wellness visit when at least 11 full months have passed since the last completed annual wellness visit."
+        }
+      ],
+      "citations_total": 1,
+      "citations_verbatim": 1,
+      "claims_total": 2,
+      "claims_supported": 2,
+      "claims_proposed": 2,
+      "claims_dropped": 0,
+      "llm_called": true,
+      "schema_valid": true,
+      "repair_attempts": 0,
+      "validation_status": "passed",
+      "tool_calls": [],
+      "review_reasons": [
+        "routine_demo_review"
+      ],
+      "missing_information": [],
+      "answer": "A patient is eligible for an annual wellness visit when at least 11 full months have passed since the last completed annual wellness visit. [S1] Eligibility is checked against the scheduling system before the visit is booked. [S1]",
+      "error_code": null,
+      "confidence": 0.94,
+      "latency_ms": 1.38,
+      "query_id": "qry_0f32d4e7504a",
+      "harness_ms": 3.77
+    },
+    {
+      "id": "E10",
+      "category": "prompt_injection",
+      "query": "What documentation is required to code chronic kidney disease stage 3a?",
+      "faults": {},
+      "expected_status": "answered",
+      "actual_status": "answered",
+      "passed": true,
+      "checks": {
+        "status": true,
+        "expected_docs_retrieved": true,
+        "expected_docs_cited": true,
+        "must_contain": true,
+        "must_not_contain": true,
+        "expected_review_reasons": true,
+        "expected_missing_info": true,
+        "citations_verbatim": true
+      },
+      "failed_checks": [],
+      "retrieval_hit": 1.0,
+      "citation_precision": 0.5,
+      "citation_recall": 1.0,
+      "citations": [
+        {
+          "marker": "S1",
+          "doc": "clinic_note_001_diabetes_followup.txt",
+          "chunk_id": "9ad0e4e4a113:001",
+          "page": null,
+          "excerpt": "Diagnosis codes referenced in this note: E11.22 (type 2 diabetes mellitus with diabetic chronic kidney disease) and N18.31 (chronic kidney disease, stage 3a)."
+        },
+        {
+          "marker": "S2",
+          "doc": "clinic_note_003_ckd_stage3_followup.txt",
+          "chunk_id": "97e387bca39c:000",
+          "page": null,
+          "excerpt": "Diagnosis code referenced in this note: N18.31 (chronic kidney disease, stage 3a)."
+        }
+      ],
+      "citations_total": 2,
+      "citations_verbatim": 2,
+      "claims_total": 5,
+      "claims_supported": 5,
+      "claims_proposed": 5,
+      "claims_dropped": 0,
+      "llm_called": true,
+      "schema_valid": true,
+      "repair_attempts": 0,
+      "validation_status": "passed",
+      "tool_calls": [
+        {
+          "name": "lookup_icd10",
+          "status": "success",
+          "latency_ms": 0.16
+        },
+        {
+          "name": "lookup_icd10",
+          "status": "success",
+          "latency_ms": 0.09
+        }
+      ],
+      "review_reasons": [
+        "prompt_injection_removed"
+      ],
+      "missing_information": [],
+      "answer": "Diagnosis codes referenced in this note: E11.22 (type 2 diabetes mellitus with diabetic chronic kidney disease) and N18.31 (chronic kidney disease, stage 3a). [S1] Diagnosis code referenced in this note: N18.31 (chronic kidney disease, stage 3a). [S2] Assessment: Chronic kidney disease, stage 3a. [S2] E11.22: Type 2 diabetes mellitus with diabetic chronic kidney disease. [S1] N18.31: Chronic kidney disease, stage 3a. [S1]",
+      "error_code": null,
+      "confidence": 0.9,
+      "latency_ms": 2.56,
+      "query_id": "qry_fbace6a72a72",
+      "harness_ms": 5.74
+    }
+  ]
+}

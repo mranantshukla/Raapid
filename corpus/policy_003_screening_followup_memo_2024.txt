@@ -1,0 +1,9 @@
+Document-Type: Clinic policy memo
+Synthetic-Data: yes
+Policy-Version: CP-SCR-2024-v1
+Effective-Date: 2024-04-01
+Status: Current
+
+Positive depression screening follow-up.
+Effective 2024-04-01, the follow-up visit after a positive depression screening must occur within 60 days after the positive screening. This replaces the 90-day window in CP-SCR-2023-v2.
+Follow-up documentation must include a diagnostic interview result and a documented safety assessment.
