@@ -52,6 +52,15 @@ class Store:
                 payload_json TEXT NOT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_runs_created ON runs(created_at DESC);
+            CREATE TABLE IF NOT EXISTS evaluations (
+                evaluation_id TEXT PRIMARY KEY,
+                created_at TEXT NOT NULL,
+                mode TEXT NOT NULL,
+                dataset_version TEXT,
+                total_cases INTEGER NOT NULL,
+                passed_cases INTEGER NOT NULL,
+                payload_json TEXT NOT NULL
+            );
             """
         )
         self._conn.commit()
@@ -152,6 +161,38 @@ class Store:
         with self._lock:
             row = self._conn.execute("SELECT payload_json FROM runs WHERE run_id = ?", (run_id,)).fetchone()
         return json.loads(row["payload_json"]) if row else None
+
+    def save_evaluation(self, evaluation_id: str, report: dict[str, Any]) -> None:
+        agg = report["deterministic"]
+        with self._lock, self._conn:
+            self._conn.execute(
+                "INSERT INTO evaluations (evaluation_id, created_at, mode, dataset_version, total_cases, passed_cases, "
+                "payload_json) VALUES (?,?,?,?,?,?,?)",
+                (evaluation_id, report["generated_at"], agg["mode"], report.get("dataset_version"),
+                 agg["total_cases"], agg["passed_cases"], json.dumps(report, default=str)),
+            )
+
+    def list_evaluations(self, limit: int = 50) -> list[dict[str, Any]]:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT evaluation_id, created_at, mode, dataset_version, total_cases, passed_cases FROM evaluations "
+                "ORDER BY created_at DESC, rowid DESC LIMIT ?", (limit,)).fetchall()
+        return [dict(r) for r in rows]
+
+    def get_evaluation(self, evaluation_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._conn.execute("SELECT payload_json FROM evaluations WHERE evaluation_id = ?",
+                                     (evaluation_id,)).fetchone()
+        return json.loads(row["payload_json"]) if row else None
+
+    def ping(self) -> bool:
+        """Health probe: confirms the database accepts a read."""
+        try:
+            with self._lock:
+                self._conn.execute("SELECT 1").fetchone()
+            return True
+        except sqlite3.Error:
+            return False
 
     def close(self) -> None:
         self._conn.close()

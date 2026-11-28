@@ -26,7 +26,9 @@ STATUS_STYLE = {
 FAULT_OPTIONS = {
     "malformed_json": "Malformed JSON once (tests repair path)",
     "unexpected_field": "Schema-violating extra field once",
+    "invalid_citation": "Claim cites a chunk that was never retrieved",
     "rate_limit": "Simulated provider rate limit",
+    "llm_timeout": "Simulated provider timeout",
     "tool_delay_s": "Tool latency beyond timeout (simulated)",
 }
 

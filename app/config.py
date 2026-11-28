@@ -9,6 +9,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def _env_float(name: str) -> float | None:
+    raw = os.getenv(name, "").strip()
+    return float(raw) if raw else None
+
+
 def _env_bool(name: str, default: bool) -> bool:
     raw = os.getenv(name)
     if raw is None:
@@ -47,6 +52,11 @@ class Settings:
     redact_logs: bool = field(default_factory=lambda: _env_bool("REDACT_LOGS", True))
     allow_fault_injection: bool = field(default_factory=lambda: _env_bool("ALLOW_FAULT_INJECTION", True))
     allow_llm_config_updates: bool = field(default_factory=lambda: _env_bool("ALLOW_LLM_CONFIG_UPDATES", True))
+    # Rate limit per client IP for query and evaluation endpoints (0 disables). Per process, not distributed.
+    rate_limit_per_minute: int = field(default_factory=lambda: int(os.getenv("RATE_LIMIT_PER_MINUTE", "60")))
+    # Optional price table (USD per million tokens). Unset means cost is reported as unpriced, never guessed.
+    price_input_per_mtok: float | None = field(default_factory=lambda: _env_float("LLM_PRICE_INPUT_PER_MTOK"))
+    price_output_per_mtok: float | None = field(default_factory=lambda: _env_float("LLM_PRICE_OUTPUT_PER_MTOK"))
 
     # Storage
     data_dir: Path = field(default_factory=lambda: Path(os.getenv("DATA_DIR", str(ROOT / "data"))))

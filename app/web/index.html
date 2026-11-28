@@ -219,6 +219,7 @@ footer>div{max-width:1024px;margin:0 auto}
       <div class="row"><button class="primary" id="eval-btn">Run evaluation suite</button><span id="eval-status" class="muted" aria-live="polite"></span></div>
     </div>
     <div id="eval-result"></div>
+    <div class="card"><h2>Evaluation history</h2><div id="eval-history"></div></div>
   </section>
 
   <!-- HISTORY -->
@@ -429,7 +430,10 @@ function renderResponse(r, heading, target) {
     <div class="metric"><div class="k">Confidence (heuristic)</div><div class="v">${r.confidence.toFixed(2)}</div></div>
     <div class="metric"><div class="k">Validation</div><div class="v">${esc(r.validation_status)}</div></div>
     <div class="metric"><div class="k">Total latency (ms)</div><div class="v">${r.total_latency_ms}</div></div>
+    <div class="metric"><div class="k">Tokens (in / out)</div><div class="v">${r.tokens?.prompt ?? 0} / ${r.tokens?.completion ?? 0}</div></div>
+    <div class="metric"><div class="k">Estimated cost (USD)</div><div class="v">${r.cost_estimate?.total_usd == null ? "unpriced" : "$" + r.cost_estimate.total_usd}</div></div>
     <div class="metric"><div class="k">Human review</div><div class="v">${r.human_review_required ? "required" : "no"}</div></div></div>
+    <p class="muted" style="margin-top:6px">${esc(r.cost_estimate?.basis || "")}</p>
     <p class="muted" style="margin-top:10px">${esc(r.confidence_basis)}</p>
     <p><strong>Review reasons:</strong> ${esc(r.review_reasons.join(", ") || "none")}</p>
     <h3>Execution timeline</h3>
@@ -512,7 +516,9 @@ $("question").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.c
 const FAULTS = {
   malformed_json: ["Malformed JSON once", "Repair path: one repair call, then the answer is validated"],
   unexpected_field: ["Schema-violating field", "Strict schema rejects the extra field and repairs once"],
+  invalid_citation: ["Invalid citation", "The claim citing a never-retrieved chunk is dropped; no fabricated citation appears"],
   rate_limit: ["Provider rate limit", "Controlled error llm_rate_limited, no answer produced"],
+  llm_timeout: ["Provider timeout", "Controlled error llm_timeout, no answer produced"],
   tool_delay_s: ["Tool slower than timeout", "Controlled error tool_timeout, no partial answer"],
 };
 function renderFaultButtons() {
@@ -589,6 +595,8 @@ $("lab-btn").onclick = async () => {
         <tr><th>Cited</th><td>${r.citations.length}</td></tr>
         <tr><th>Claims kept</th><td>${r.claims.filter(c => c.supported).length} of ${r.claims.length}</td></tr>
         <tr><th>Latency (ms)</th><td>${r.total_latency_ms}</td></tr>
+        <tr><th>Tokens (in / out)</th><td>${r.tokens?.prompt ?? 0} / ${r.tokens?.completion ?? 0}</td></tr>
+        <tr><th>Estimated cost (USD)</th><td>${r.cost_estimate?.total_usd == null ? "unpriced" : "$" + r.cost_estimate.total_usd}</td></tr>
         <tr><th>Review reasons</th><td>${esc(r.review_reasons.join(", ") || "none")}</td></tr></table>
       <details><summary>Chunks retrieved</summary>${r.retrieval.map(x => `<p class="muted">${esc(x.chunk_id)} · ${esc(x.doc_name)} · score ${x.score}</p>`).join("") || "<p class='muted'>none</p>"}</details></div>`;
     $("lab-result").innerHTML = `<div class="card"><h2>Comparison</h2>
@@ -691,10 +699,21 @@ function renderEval(report) {
 async function loadEval() {
   try { renderEval(await api("GET", "/evaluations/latest")); $("eval-status").textContent = ""; }
   catch { $("eval-result").innerHTML = ""; $("eval-status").textContent = "No evaluation has been run yet."; }
+  await loadEvalHistory();
+}
+async function loadEvalHistory() {
+  try {
+    const hist = await api("GET", "/evaluations/history?limit=20");
+    $("eval-history").innerHTML = hist.length ? `<table><tr><th>Run</th><th>When (UTC)</th><th>Mode</th><th>Passed</th><th></th></tr>` +
+      hist.map(h => `<tr><td class="muted">${esc(h.evaluation_id)}</td><td>${esc(h.created_at)}</td><td>${esc(h.mode.split(" ")[0])}</td>
+        <td>${h.passed_cases} / ${h.total_cases}</td><td><button class="secondary" data-open="${esc(h.evaluation_id)}">Open</button></td></tr>`).join("") + `</table>`
+      : `<p class="muted">No evaluation runs stored yet.</p>`;
+    document.querySelectorAll("[data-open]").forEach(b => b.onclick = async () => renderEval(await api("GET", "/evaluations/history/" + encodeURIComponent(b.dataset.open))));
+  } catch { $("eval-history").textContent = "Evaluation history is unavailable."; }
 }
 $("eval-btn").onclick = async () => {
   $("eval-btn").disabled = true; $("eval-status").textContent = "Running 10 cases…";
-  try { renderEval(await api("POST", "/evaluations")); $("eval-status").textContent = "Done."; }
+  try { renderEval(await api("POST", "/evaluations")); $("eval-status").textContent = "Done."; await loadEvalHistory(); }
   catch (e) { $("eval-status").textContent = e.message; }
   finally { $("eval-btn").disabled = false; }
 };

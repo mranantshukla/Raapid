@@ -156,6 +156,7 @@ class QueryResponse(BaseModel):
     is_mock: bool
     prompt_version: str
     run_options: dict[str, Any] = Field(default_factory=dict)  # per-query overrides, recorded for AI Lab comparisons
+    cost_estimate: dict[str, Any] = Field(default_factory=dict)  # estimate from token counts and the configured price table
     tokens: dict[str, int] = Field(default_factory=dict)
     trace: list[TraceEvent] = Field(default_factory=list)
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat(timespec="seconds"))

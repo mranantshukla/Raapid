@@ -137,6 +137,8 @@ All settings come from environment variables. See `.env.example` for the full li
 | `REDACT_LOGS` | `true` | Redact PHI-like patterns in stored history |
 | `ALLOW_FAULT_INJECTION` | `true` | Enables the demo fault controls. Set `false` outside demos. |
 | `DATA_DIR` | `./data` | SQLite database location |
+| `RATE_LIMIT_PER_MINUTE` | `60` | Per-IP request limit on query and evaluation endpoints (0 disables; per process only) |
+| `LLM_PRICE_INPUT_PER_MTOK` / `LLM_PRICE_OUTPUT_PER_MTOK` | unset | USD per million tokens. Unset means cost is reported as unpriced |
 
 ## Repository layout
 

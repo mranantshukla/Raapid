@@ -16,6 +16,7 @@ from typing import Any
 from app.config import Settings, get_settings
 from app.guardrails import redact_phi
 from app.llm import LLMError, build_llm
+from app.observability import log_event
 from app.ingestion import doc_id_for, ingest_bytes
 from app.models import DocumentRecord, QueryResponse
 from app.pipeline import QueryPipeline
@@ -185,12 +186,50 @@ class RaapidService:
             settings = replace(settings, **options)  # per-query options apply to this call only
         return QueryPipeline(settings, self.index, self.tools, self._corpus_texts)
 
+    def estimate_cost(self, tokens: dict[str, int]) -> dict[str, Any]:
+        """Cost from token counts and the configured price table. Never guesses a price."""
+        cfg = self._effective_settings()
+        if cfg.llm_provider == "mock":
+            return {"total_usd": 0.0, "input_usd": 0.0, "output_usd": 0.0,
+                    "basis": "mock provider: no tokens consumed, so no cost"}
+        if cfg.price_input_per_mtok is None or cfg.price_output_per_mtok is None:
+            return {"total_usd": None, "input_usd": None, "output_usd": None,
+                    "basis": "unpriced: set LLM_PRICE_INPUT_PER_MTOK and LLM_PRICE_OUTPUT_PER_MTOK to estimate cost"}
+        cost_in = tokens.get("prompt", 0) * cfg.price_input_per_mtok / 1_000_000
+        cost_out = tokens.get("completion", 0) * cfg.price_output_per_mtok / 1_000_000
+        return {"total_usd": round(cost_in + cost_out, 8), "input_usd": round(cost_in, 8),
+                "output_usd": round(cost_out, 8),
+                "basis": "estimate from reported token counts and the configured price table"}
+
     def query(self, query: str, faults: dict[str, Any] | None = None, source: str = "api",
               allow_faults: bool | None = None, options: dict[str, Any] | None = None) -> QueryResponse:
         response = self._pipeline(options).run(query, faults=faults, allow_faults=allow_faults)
-        response = response.model_copy(update={"run_options": dict(options or {})})
+        response = response.model_copy(update={"run_options": dict(options or {}),
+                                               "cost_estimate": self.estimate_cost(response.tokens)})
         self._record(response, source)
+        log_event("query_completed", query_id=response.query_id, source=source, status=response.status,
+                  error_code=response.error_code, validation_status=response.validation_status,
+                  provider=response.provider, is_mock=response.is_mock, prompt_version=response.prompt_version,
+                  retrieved=len(response.retrieval), citations=len(response.citations),
+                  tool_calls=len(response.tool_calls), repair_attempts=(response.validation.repair_attempts
+                                                                       if response.validation else 0),
+                  review_reasons=response.review_reasons, latency_ms=response.total_latency_ms,
+                  tokens=response.tokens)
         return response
+
+    def save_evaluation(self, report: dict[str, Any]) -> str:
+        evaluation_id = uuid.uuid4().hex[:12]
+        report["evaluation_id"] = evaluation_id
+        self.store.save_evaluation(evaluation_id, report)
+        log_event("evaluation_completed", evaluation_id=evaluation_id,
+                  passed=report["deterministic"]["passed_cases"], total=report["deterministic"]["total_cases"])
+        return evaluation_id
+
+    def list_evaluations(self, limit: int = 50) -> list[dict[str, Any]]:
+        return self.store.list_evaluations(limit)
+
+    def get_evaluation(self, evaluation_id: str) -> dict[str, Any] | None:
+        return self.store.get_evaluation(evaluation_id)
 
     def inspect(self, query: str) -> dict[str, Any]:
         return self._pipeline().inspect(query)

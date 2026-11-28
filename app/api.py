@@ -10,7 +10,11 @@ from typing import Any, Literal
 
 from pathlib import Path
 
-from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+import math
+
+from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
+from app.observability import configure_logging, log_event
+from app.ratelimit import SlidingWindowLimiter
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
@@ -19,7 +23,7 @@ from app.config import Settings, get_settings
 from app.evaluation import CASES_PATH, RESULTS_DIR, REPORT_PATH, run_evaluation, save_report
 from app.service import RaapidService
 
-ALLOWED_FAULTS = {"malformed_json", "unexpected_field", "rate_limit", "tool_delay_s"}
+ALLOWED_FAULTS = {"malformed_json", "unexpected_field", "invalid_citation", "rate_limit", "llm_timeout", "tool_delay_s"}
 
 
 class LLMConfigBody(BaseModel):
@@ -75,6 +79,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         description="Synthetic data only. Not a clinical decision-making or autonomous coding tool.",
     )
     app.state.service = service
+    configure_logging()
+    limiter = SlidingWindowLimiter(settings.rate_limit_per_minute)
+
+    def _enforce_rate_limit(request: Request) -> None:
+        forwarded = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
+        key = forwarded or (request.client.host if request.client else "unknown")
+        allowed, retry_after = limiter.check(key)
+        if not allowed:
+            log_event("rate_limited", endpoint=request.url.path)
+            raise HTTPException(status_code=429, detail="Rate limit exceeded. Try again shortly.",
+                                headers={"Retry-After": str(math.ceil(retry_after))})
     app.add_middleware(
         CORSMiddleware, allow_origins=["http://localhost:8501", "http://127.0.0.1:8501"],
         allow_methods=["*"], allow_headers=["*"],
@@ -97,8 +112,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/health")
     def health() -> dict[str, Any]:
-        return {"status": "ok", "mode": "mock" if settings.is_mock else "live",
-                "indexed_chunks": len(service.index), "documents": len(service.list_documents())}
+        database_ok = service.store.ping()
+        return {"status": "ok" if database_ok else "degraded",
+                "database": "ok" if database_ok else "unavailable",
+                "mode": "mock" if settings.is_mock else "live",
+                "indexed_chunks": len(service.index), "documents": len(service.list_documents()),
+                "evaluations_recorded": len(service.list_evaluations(limit=1000)),
+                "rate_limit_per_minute": settings.rate_limit_per_minute}
 
     @app.get("/config")
     def config() -> dict[str, Any]:
@@ -171,7 +191,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # ------------------------------------------------------------------ queries and history
     @app.post("/query")
-    def query(body: QueryRequest) -> dict[str, Any]:
+    def query(body: QueryRequest, request: Request) -> dict[str, Any]:
+        _enforce_rate_limit(request)
         if body.faults and not settings.allow_fault_injection:
             raise HTTPException(status_code=403, detail="Fault injection is disabled (ALLOW_FAULT_INJECTION=false)")
         options = body.options.model_dump(exclude_none=True) if body.options else None
@@ -179,7 +200,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return response.model_dump(mode="json")
 
     @app.post("/retrieval/inspect")
-    def inspect_retrieval(body: InspectBody) -> dict[str, Any]:
+    def inspect_retrieval(body: InspectBody, request: Request) -> dict[str, Any]:
+        _enforce_rate_limit(request)
         return service.inspect(body.query)
 
     @app.post("/runs/{run_id}/review")
@@ -202,8 +224,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # ------------------------------------------------------------------ evaluation
     @app.post("/evaluations")
-    def evaluate(judge: bool = False) -> dict[str, Any]:
+    def evaluate(request: Request, judge: bool = False) -> dict[str, Any]:
+        _enforce_rate_limit(request)
         report = run_evaluation(service, judge=judge)
+        service.save_evaluation(report)
         try:
             save_report(report)
         except OSError:
@@ -216,6 +240,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not path.exists():
             raise HTTPException(status_code=404, detail="No evaluation has been run yet. POST /evaluations first.")
         return json.loads(path.read_text(encoding="utf-8"))
+
+    @app.get("/evaluations/history")
+    def evaluation_history(limit: int = Query(50, ge=1, le=200)) -> list[dict[str, Any]]:
+        return service.list_evaluations(limit)
+
+    @app.get("/evaluations/history/{evaluation_id}")
+    def evaluation_detail(evaluation_id: str) -> dict[str, Any]:
+        report = service.get_evaluation(evaluation_id)
+        if report is None:
+            raise HTTPException(status_code=404, detail="Evaluation not found")
+        return report
 
     @app.get("/evaluations/report")
     def evaluation_report_path() -> dict[str, str]:
