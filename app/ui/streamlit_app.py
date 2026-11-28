@@ -64,11 +64,8 @@ def status_badge(status: str) -> None:
 def sidebar() -> str:
     st.sidebar.title("RAAPID")
     st.sidebar.caption("Grounded document intelligence · demo")
-    page = st.sidebar.radio(
-        "Navigate",
-        ["Document Library", "Query Workspace", "Evaluation", "Execution History", "Model Settings"],
-        label_visibility="collapsed",
-    )
+    pages = ["Home", "Query Workspace", "Document Library", "Evaluation", "Execution History", "Model Settings"]
+    page = st.sidebar.radio("Navigate", pages, key="nav", label_visibility="collapsed")
     info = health()
     if info is None:
         st.sidebar.error("Backend unreachable")
@@ -82,6 +79,100 @@ def sidebar() -> str:
 
 
 # ---------------------------------------------------------------------- pages
+REQUIREMENTS = [
+    ("Ingest 5–10 synthetic documents (PDF/TXT)", "8 documents, one PDF with page references", "Document Library · corpus/", "Met"),
+    ("Retrieve only from the ingested corpus", "Top-k with relevance threshold; no LLM call when nothing qualifies", "app/retrieval.py · E08", "Met"),
+    ("Answer strictly from context, with citations", "Claims cite chunk IDs; excerpts are verbatim stored sentences", "app/pipeline.py · E09", "Met"),
+    ("Call an external tool in the reasoning loop", "lookup_icd10 with timeout, status and arguments recorded", "app/tools.py · E06", "Met"),
+    ("Schema-enforced JSON output", "Strict Pydantic models (extra fields rejected)", "app/models.py", "Met"),
+    ("Retry / repair on malformed output", "One repair call with the validation error; then a controlled error", "E07 · tests/test_pipeline.py", "Met"),
+    ("Refuse when evidence is insufficient", "Refusal before generation; model may also report insufficiency", "E03 · E08", "Met"),
+    ("Flag partial evidence", "Unanswered parts listed as missing information", "E05", "Met"),
+    ("Flag conflicting evidence for review", "Conflicting values across documents trigger review", "E04", "Met"),
+    ("Resist prompt injection inside documents", "Instruction-like sentences removed before the model sees them", "E10 · app/guardrails.py", "Met"),
+    ("Guard against the wrong patient", "Identifiers in a query must exist in the corpus", "E03", "Met"),
+    ("Controlled errors: tool timeout, rate limit", "Typed error codes, no partial answers", "tests/test_pipeline.py", "Met"),
+    ("Confidence and human-review signal", "Heuristic score (not calibrated); review always required", "QueryResponse", "Met"),
+    ("Execution history with trace", "Every query stored with retrieval, tools, validation, timings", "Execution History", "Met"),
+    ("Reproducible evaluation suite", "10 cases, deterministic checks, JSON and Markdown reports", "eval/cases.json · docs/EVAL_REPORT.md", "Met"),
+    ("Prompt versions V1 → V2 with reasoning", "Both kept; V2 schema generated from the code", "docs/PROMPTS.md", "Written; not live-measured"),
+    ("Chunking strategy and PHI/PII notes", "Reasoned chunk size and overlap; redaction and human-oversight notes", "docs/ARCHITECTURE.md", "Met"),
+    ("Task 2 written answers", "Debugging, RAG vs long context vs fine-tuning, cost, failure modes, evaluation, deployment", "docs/TASK2_RESPONSE.md", "Met"),
+    ("Swappable LLM provider, no key in code", "Mock and OpenAI-compatible adapters; key entered in the UI, memory only", "app/llm/ · Model Settings", "Met"),
+    ("Live demo and 5–10 minute video", "Scripted demo; recording still to do", "docs/DEMO_SCRIPT.md", "Script ready; video not recorded"),
+]
+
+SAMPLE_QUESTIONS = [
+    ("Get a grounded answer", "What metformin dose was continued at the diabetes follow-up?"),
+    ("See a tool call", "Which ICD-10 code is documented for type 2 diabetes with diabetic CKD?"),
+    ("See a refusal", "What is the eGFR for MRN SYN-999999?"),
+    ("See a conflict flagged", "Within how many days must follow-up occur after a positive depression screening?"),
+]
+
+
+def _ask(question: str) -> None:
+    st.session_state["question"] = question
+    st.session_state["nav"] = "Query Workspace"
+
+
+def page_home() -> None:
+    st.title("RAAPID")
+    st.caption("Grounded clinical and policy document intelligence · Applied AI Engineer MVP")
+    st.markdown(
+        "A working MVP that answers questions about clinical and policy documents **only from retrieved evidence**. "
+        "Every claim cites a source passage, and anything the evidence does not support is refused or flagged for a person."
+    )
+    st.warning(DISCLAIMER)
+
+    info = health()
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Backend", "Online" if info else "Offline")
+    c2.metric("Documents", info["documents"] if info else "–")
+    c3.metric("Indexed chunks", info["indexed_chunks"] if info else "–")
+    c4.metric("Model", "Mock" if (info or {}).get("mode") == "mock" else "Live")
+
+    st.subheader("Try it in one click")
+    cols = st.columns(len(SAMPLE_QUESTIONS))
+    for col, (label, question) in zip(cols, SAMPLE_QUESTIONS):
+        col.button(label, on_click=_ask, args=(question,), use_container_width=True, help=question)
+
+    st.subheader("Performance (latest evaluation run)")
+    ok, report = api("GET", "/evaluations/latest")
+    if not ok:
+        st.info("No evaluation has been run yet. Open **Evaluation** and click *Run evaluation suite*.")
+    else:
+        agg = report["deterministic"]
+        p1, p2, p3, p4 = st.columns(4)
+        p1.metric("Cases passed", f"{agg['passed_cases']} / {agg['total_cases']}")
+        p2.metric("Correct refusals", f"{agg['correct_refusal_rate']:.0%}" if agg["correct_refusal_rate"] is not None else "n/a")
+        p3.metric("Citations verbatim", f"{agg['citation_verbatim_rate']:.0%}" if agg["citation_verbatim_rate"] is not None else "n/a")
+        p4.metric("Unsupported claims", f"{agg['unsupported_claim_rate']:.0%}" if agg["unsupported_claim_rate"] is not None else "n/a")
+        q1, q2, q3, q4 = st.columns(4)
+        q1.metric("Avg latency (ms)", agg["avg_latency_ms"])
+        q2.metric("p95 latency (ms)", agg["p95_latency_ms"])
+        q3.metric("Schema validation", f"{agg['schema_validation_pass_rate']:.0%}" if agg["schema_validation_pass_rate"] is not None else "n/a")
+        q4.metric("Tool success", f"{agg['tool_execution_success_rate']:.0%}" if agg["tool_execution_success_rate"] is not None else "n/a")
+        st.caption(
+            f"{agg['mode']}. Latency excludes any live model call. Generated {report['generated_at']}. "
+            "These figures come from the deterministic suite, not from an LLM benchmark."
+        )
+
+    st.subheader("Assignment requirements: what is built and where")
+    st.dataframe(
+        pd.DataFrame(REQUIREMENTS, columns=["Requirement", "How it is met", "Evidence", "Status"]),
+        use_container_width=True, hide_index=True,
+    )
+
+    st.subheader("How to review this project")
+    st.markdown(
+        "1. **Try it:** click a sample question above, then open the inspector to see the tool call, validation and trace.\n"
+        "2. **Check the reliability paths:** in Query Workspace, open *Demo fault injection* and choose a fault.\n"
+        "3. **Re-run the evaluation:** open *Evaluation* and run the suite. Results are deterministic in mock mode.\n"
+        "4. **Read the reasoning:** `docs/ARCHITECTURE.md`, `docs/TASK2_RESPONSE.md` and `docs/READINESS_REVIEW.md`, "
+        "which lists known gaps."
+    )
+
+
 def page_documents() -> None:
     st.header("Document Library")
     st.caption("Upload synthetic PDF or TXT documents. Each document is extracted, chunked and indexed.")
@@ -218,19 +309,32 @@ def render_response(resp: dict[str, Any], heading: str = "Result") -> None:
     st.caption(resp["disclaimer"])
 
 
+def _load_example() -> None:
+    choice = st.session_state.get("example_choice", "")
+    if choice:
+        st.session_state["question"] = choice.split(": ", 1)[1]
+
+
 def page_query() -> None:
     st.header("Query Workspace")
     st.caption("Ask a question. Answers come only from retrieved passages, and every claim must cite a chunk.")
     ok, examples = api("GET", "/examples")
-    labels = ["— write your own question —"] + [f"{e['id']} · {e['category']}: {e['query']}" for e in (examples if ok else [])]
-    choice = st.selectbox("Example questions (from the evaluation set)", labels)
-    default = "" if choice.startswith("—") else choice.split(": ", 1)[1]
+    example_list = examples if ok else []
+    st.session_state.setdefault("question", "")
+    st.selectbox(
+        "Start from an example (from the evaluation set)",
+        [""] + [f"{e['id']} · {e['category'].replace('_', ' ')}: {e['query']}" for e in example_list],
+        key="example_choice", on_change=_load_example, format_func=lambda v: v or "— choose an example or type below —",
+    )
+    chosen = st.session_state.get("example_choice", "")
     default_faults: list[str] = []
-    if choice != labels[0] and ok:
-        ex = examples[labels.index(choice) - 1]
-        default_faults = list((ex.get("faults") or {}).keys())
+    if chosen:
+        ex = next((e for e in example_list if chosen.startswith(e["id"] + " ")), None)
+        if ex:
+            default_faults = list((ex.get("faults") or {}).keys())
 
-    query = st.text_area("Question", value=default, height=80, placeholder="e.g. Which ICD-10 code is documented for ...?")
+    query = st.text_area("Question", key="question", height=80,
+                         placeholder="e.g. Which ICD-10 code is documented for type 2 diabetes with diabetic CKD?")
     faults_selected: list[str] = []
     with st.expander("Demo fault injection (for testing reliability paths only)"):
         faults_selected = st.multiselect(
@@ -406,9 +510,12 @@ def page_model_settings() -> None:
 
 
 page = sidebar()
-st.title("Grounded Clinical & Policy Document Intelligence")
-st.caption("Synthetic-data MVP for the RAAPID Applied AI Engineer assignment.")
-if page == "Document Library":
+if page != "Home":
+    st.title("Grounded Clinical & Policy Document Intelligence")
+    st.caption("Synthetic-data MVP for the RAAPID Applied AI Engineer assignment.")
+if page == "Home":
+    page_home()
+elif page == "Document Library":
     page_documents()
 elif page == "Query Workspace":
     page_query()

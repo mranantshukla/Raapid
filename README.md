@@ -17,6 +17,15 @@ It runs fully offline by default, using a deterministic **mock LLM**. Every mock
 - Stores every query with its retrieval, tool calls, validation and timings in a local history.
 - Runs a reproducible evaluation suite with deterministic checks, and reports them separately from any qualitative LLM judging.
 
+## Screenshots
+
+![Home](docs/screenshots/01-home.png)
+![Grounded answer with citations](docs/screenshots/02-query-answer.png)
+![Answer inspector](docs/screenshots/03-inspector-tools.png)
+![Evaluation dashboard](docs/screenshots/05-evaluation.png)
+
+For a reviewer-oriented summary with measured results and known limitations, see [docs/RECRUITER_OVERVIEW.md](docs/RECRUITER_OVERVIEW.md).
+
 ## Quick start
 
 One command starts the backend and the UI together:
