@@ -1,6 +1,6 @@
 # Evaluation Report
 
-Generated: 2026-11-28T13:36:00+00:00 | Dataset: 2024-synthetic-v1
+Generated: 2026-11-28T16:01:28+00:00 | Dataset: 2024-synthetic-v1
 
 > **Mode:** MOCK (deterministic extractive stand-in; measures pipeline logic, not LLM quality)
 
@@ -23,23 +23,23 @@ Deterministic assertions are reported in the first table. Qualitative LLM judgin
 | Schema validation pass rate (LLM-called cases) | 100.00% |
 | Repairs triggered | 1 |
 | Tool execution success rate | 100.00% |
-| Average end-to-end latency (ms) | 1.54 |
-| p95 / max latency (ms) | 2.55 / 2.55 |
+| Average end-to-end latency (ms) | 1.92 |
+| p95 / max latency (ms) | 3.36 / 3.36 |
 
 ## Individual cases
 
 | ID | Category | Expected | Actual | Result | Failed checks | Latency (ms) |
 |---|---|---|---|---|---|---|
-| E01 | direct_factual_retrieval | answered | answered | PASS | - | 1.54 |
-| E02 | multi_document_retrieval | answered | answered | PASS | - | 1.69 |
-| E03 | missing_evidence_wrong_identifier | insufficient_evidence | insufficient_evidence | PASS | - | 0.21 |
-| E04 | conflicting_evidence | answered | answered | PASS | - | 2.32 |
-| E05 | partial_evidence | answered | answered | PASS | - | 1.38 |
-| E06 | tool_invocation | answered | answered | PASS | - | 2.55 |
-| E07 | invalid_structured_output | answered | answered | PASS | - | 1.91 |
-| E08 | unsupported_clinical_inference | insufficient_evidence | insufficient_evidence | PASS | - | 0.35 |
-| E09 | citation_verification | answered | answered | PASS | - | 1.09 |
-| E10 | prompt_injection | answered | answered | PASS | - | 2.36 |
+| E01 | direct_factual_retrieval | answered | answered | PASS | - | 2.04 |
+| E02 | multi_document_retrieval | answered | answered | PASS | - | 1.79 |
+| E03 | missing_evidence_wrong_identifier | insufficient_evidence | insufficient_evidence | PASS | - | 0.38 |
+| E04 | conflicting_evidence | answered | answered | PASS | - | 1.92 |
+| E05 | partial_evidence | answered | answered | PASS | - | 2.21 |
+| E06 | tool_invocation | answered | answered | PASS | - | 3.36 |
+| E07 | invalid_structured_output | answered | answered | PASS | - | 2.54 |
+| E08 | unsupported_clinical_inference | insufficient_evidence | insufficient_evidence | PASS | - | 0.52 |
+| E09 | citation_verification | answered | answered | PASS | - | 1.54 |
+| E10 | prompt_injection | answered | answered | PASS | - | 2.89 |
 
 ## Qualitative LLM judge
 
