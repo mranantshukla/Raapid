@@ -489,6 +489,58 @@ body[data-view="ask"]{--bg:#f7f4ed}
 :root[data-theme="dark"] #view-ask{--panel:#1c1a15;--raised:#211e18;--sunken:#171510;--line:#2e2a21;--line-strong:#3d382c;--ink:#f3efe6;--ink-2:#cdc6b6;--muted:#9a927f;--faint:#6b6456;--shadow-1:none}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body[data-view="ask"]{--bg:#14120e}
 :root:not([data-theme="light"]) #view-ask{--panel:#1c1a15;--raised:#211e18;--sunken:#171510;--line:#2e2a21;--line-strong:#3d382c;--ink:#f3efe6;--ink-2:#cdc6b6;--muted:#9a927f;--faint:#6b6456;--shadow-1:none}}
+
+/* ===== Dashboard (Overview) ================================================ */
+.dash-head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s-4);flex-wrap:wrap;margin-bottom:var(--s-5)}
+.dash-head h2{font-size:30px;line-height:1.1;font-weight:650;letter-spacing:-.028em;margin:0}
+.dash-head p{margin:8px 0 0;color:var(--muted);font-size:14px;max-width:60ch}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-3);margin-bottom:var(--s-4)}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.kpi .k{font:600 10.5px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.kpi .v{font-size:28px;font-weight:650;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:14px;color:var(--faint);font-weight:550;letter-spacing:0}
+.kpi .s{font-size:12px;color:var(--muted);line-height:1.4}
+.kpi.good .v{color:var(--ok)} .kpi.warn .v{color:var(--warn)}
+.dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-3);margin-bottom:var(--s-4)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 20px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.panel.span2{grid-column:span 2}
+.panel.span3{grid-column:1/-1}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.panel-head h3{margin:0;font:600 13.5px/1.3 var(--font);text-transform:none;letter-spacing:-.01em;color:var(--ink)}
+.panel-head span{font:500 11.5px/1.3 var(--mono);color:var(--muted);white-space:nowrap}
+.panel-note{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart text{font:500 10.5px var(--mono);fill:var(--faint)}
+.donut-wrap{display:flex;align-items:center;gap:18px}
+.donut-wrap svg{width:132px;height:132px;flex:none}
+.legend-list{display:flex;flex-direction:column;gap:9px;min-width:0;flex:1}
+.legend-list div{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.legend-list i{width:9px;height:9px;border-radius:3px;flex:none}
+.legend-list b{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:650;color:var(--ink)}
+.hb{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:12.5px}
+.hb .nm{color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .track{height:8px;border-radius:999px;background:var(--sunken);overflow:hidden}
+.hb .track i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+.hb .n{font:600 12px/1 var(--mono);text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.hb.ft-pdf .track i{background:var(--warn)}
+.trend-d{display:flex;align-items:flex-end;gap:6px;height:150px;border-bottom:1px solid var(--line);padding-top:6px}
+.trend-d .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0;gap:5px}
+.trend-d .b{width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:var(--accent);min-height:4px}
+.trend-d .b.partial{background:var(--warn)} .trend-d .b.none{background:var(--err)}
+.trend-d .lab{font:500 9.5px/1 var(--mono);color:var(--faint);white-space:nowrap}
+.trend-d .val{font:600 10.5px/1 var(--mono);color:var(--ink-2)}
+.recent-d tr{cursor:pointer}
+.recent-d td{font-size:13px}
+.recent-d .q{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
+.lat-bar{display:flex;align-items:center;gap:8px;font:500 12px/1 var(--mono)}
+.lat-bar i{display:block;height:6px;border-radius:999px;background:var(--accent);min-width:2px}
+.evalbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;margin-bottom:var(--s-4)}
+.evalbar>div{background:var(--panel);padding:12px 14px}
+.evalbar .k{font:600 10px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.evalbar .v{font-size:17px;font-weight:650;margin-top:8px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.empty-mini{color:var(--muted);font-size:12.5px;margin:auto 0;padding:24px 0;text-align:center}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash{grid-template-columns:1fr 1fr}.panel.span2{grid-column:span 2}.panel.span3{grid-column:1/-1}.evalbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){.dash{grid-template-columns:1fr}.panel.span2,.panel.span3{grid-column:1/-1}.kpis{grid-template-columns:1fr 1fr}.donut-wrap{flex-direction:column;align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -529,16 +581,10 @@ body[data-view="ask"]{--bg:#f7f4ed}
 
   <!-- HOME -->
   <section id="view-home" class="view-in">
-    <div class="hero">
-      <div>
-        <div class="eyebrow">Evidence-grounded document intelligence</div>
-        <h1>Every answer traces to <em style="white-space:nowrap">a source passage.</em></h1>
-        <p>Ask questions about clinical notes and policies. RAAPID retrieves evidence, answers with inline citations, calls a tool when a code is needed, and refuses anything the evidence does not support.</p>
-      </div>
-      <div class="btn-row" style="justify-content:flex-end">
-        <button class="secondary" data-go="docs">Load documents</button>
-        <button class="primary" data-go="ask">Ask a question</button>
-      </div>
+    <div class="dash-head">
+      <div><div class="eyebrow">Overview</div><h2>Operations dashboard</h2>
+        <p>Live from this server: query outcomes, latency, guardrail activity, evaluation results and the document corpus.</p></div>
+      <div class="btn-row"><button class="secondary" data-go="docs">Load documents</button><button class="primary" data-go="ask">Ask a question</button></div>
     </div>
     <div class="status-strip" id="home-status" aria-live="polite">
       <div><div class="k">Backend</div><div class="v skel" style="height:22px;width:60%"></div></div>
@@ -546,16 +592,31 @@ body[data-view="ask"]{--bg:#f7f4ed}
       <div><div class="k">Indexed chunks</div><div class="v skel" style="height:22px;width:40%"></div></div>
       <div><div class="k">Model</div><div class="v skel" style="height:22px;width:60%"></div></div>
     </div>
-    <div class="section-title" style="margin-top:var(--s-8)"><h2>Start from a sample question</h2><span class="muted">Each one exercises a different part of the pipeline</span></div>
+    <div class="kpis" id="home-kpis" style="margin-top:var(--s-4)">
+      <div class="kpi"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
+      <div class="kpi"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
+      <div class="kpi"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
+      <div class="kpi"><div class="skel"></div><div class="skel" style="width:60%"></div></div>
+    </div>
+    <div class="dash" id="home-charts">
+      <div class="panel"><div class="skel" style="height:140px"></div></div>
+      <div class="panel span2"><div class="skel" style="height:140px"></div></div>
+      <div class="panel"><div class="skel" style="height:140px"></div></div>
+      <div class="panel"><div class="skel" style="height:140px"></div></div>
+      <div class="panel span2"><div class="skel" style="height:140px"></div></div>
+    </div>
+    <div class="section-title" style="margin-top:var(--s-6)"><h2>Recent executions</h2><span class="mono-sm">last 8 runs · select to open in History</span></div>
+    <div class="table-wrap recent-d" id="home-recent"><div class="skel" style="margin:16px"></div></div>
+    <div class="section-title" style="margin-top:var(--s-6)"><h2>Latest evaluation</h2><span class="mono-sm" id="home-perf-note"></span></div>
+    <div id="home-perf"><div class="skel" style="height:60px"></div></div>
+    <div class="section-title" style="margin-top:var(--s-6)"><h2>Start from a sample question</h2><span class="muted">Each exercises a different part of the pipeline</span></div>
     <div class="sample-grid" id="home-samples"></div>
-    <div class="section-title" style="margin-top:var(--s-8)"><h2>Performance</h2><span class="muted" id="home-perf-note"></span></div>
-    <div id="home-perf"><div class="grid"><div class="metric"><div class="skel"></div></div><div class="metric"><div class="skel"></div></div><div class="metric"><div class="skel"></div></div><div class="metric"><div class="skel"></div></div></div></div>
-    <div class="section-title" style="margin-top:var(--s-8)"><h2>Assignment coverage</h2><span class="muted">Each requirement, where it is met, and its evidence</span></div>
-    <div class="table-wrap"><table id="req-table"></table></div>
+    <details style="margin-top:var(--s-6)"><summary>Assignment coverage · 22 requirements, evidence for each</summary>
+      <div class="table-wrap" style="margin-top:8px"><table id="req-table"></table></div></details>
   </section>
 
   <!-- ASK -->
-  <section id="view-ask" class="view-in">
+  <section id="view-ask" class="hidden view-in">
     <div class="page-head"><div><div class="eyebrow">Evidence-first workspace</div><h2 class="title">Ask the documents</h2><p>Answers come only from retrieved passages. Every claim cites its source, and unsupported questions are refused.</p></div>
       <div class="btn-row"><select id="example" aria-label="Example questions" style="width:auto;min-width:220px;max-width:300px"></select></div></div>
     <div class="composer">
@@ -818,41 +879,125 @@ const SAMPLES = [
   ["Refusal", "What is the eGFR for MRN SYN-999999?", "Unknown identifier: refused before any model call."],
   ["Conflict flagged", "Within how many days must follow-up occur after a positive depression screening?", "Two policies disagree; routed to review."],
 ];
-function loadHome() {
+const pctOf = (n, d) => d ? Math.round(n / d * 100) : null;
+function quantile(sorted, q) { if (!sorted.length) return null; const i = (sorted.length - 1) * q; const lo = Math.floor(i), hi = Math.ceil(i); return Math.round(sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo)); }
+function donutSVG(parts) {
+  const total = parts.reduce((n, p) => n + p.value, 0);
+  const r = 46, c = 2 * Math.PI * r; let offset = 0;
+  const arcs = parts.filter(p => p.value > 0).map(p => {
+    const len = p.value / total * c;
+    const el = `<circle r="${r}" cx="60" cy="60" fill="none" stroke-width="14" style="stroke:${p.color}" stroke-dasharray="${len} ${c - len}" stroke-dashoffset="${-offset}" transform="rotate(-90 60 60)"><title>${esc(p.label)}: ${p.value}</title></circle>`;
+    offset += len; return el;
+  }).join("");
+  return `<svg viewBox="0 0 120 120" role="img" aria-label="${esc(parts.map(p => p.label + " " + p.value).join(", "))}"><circle r="${r}" cx="60" cy="60" fill="none" stroke-width="14" style="stroke:var(--sunken)"/>${arcs}<text x="60" y="58" text-anchor="middle" style="font:650 22px var(--font);fill:var(--ink)">${total}</text><text x="60" y="74" text-anchor="middle" style="font:500 9px var(--mono);fill:var(--muted)">RUNS</text></svg>`;
+}
+function latencySVG(values) {
+  const W = 620, H = 180, P = 26, n = values.length;
+  const max = Math.max(10, ...values) * 1.12;
+  const x = (i) => P + (n === 1 ? 0.5 : i / (n - 1)) * (W - 2 * P);
+  const y = (v) => H - P - (v / max) * (H - 2 * P);
+  const pts = values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const sorted = [...values].sort((a, b) => a - b);
+  const p50 = quantile(sorted, 0.5), p95 = quantile(sorted, 0.95);
+  const grid = [0, 0.5, 1].map(f => { const v = max * f; return `<line x1="${P}" x2="${W - P}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--line)"/><text x="${P - 6}" y="${y(v) + 3}" text-anchor="end">${Math.round(v)}</text>`; }).join("");
+  const dots = values.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="2.6" style="fill:var(--accent)"><title>run ${i + 1}: ${v} ms</title></circle>`).join("");
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Latency per recent run, median ${p50} ms, p95 ${p95} ms">${grid}
+    <polygon points="${x(0)},${H - P} ${pts} ${x(n - 1)},${H - P}" style="fill:var(--accent-soft)"/>
+    <polyline points="${pts}" style="fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linejoin:round"/>
+    <line x1="${P}" x2="${W - P}" y1="${y(p50)}" y2="${y(p50)}" style="stroke:var(--ink-2);stroke-dasharray:4 4;opacity:.55"/>
+    <text x="${W - P}" y="${P - 8}" text-anchor="end">- - median ${p50} ms</text>
+    ${dots}</svg>`;
+}
+async function loadHome() {
+  const [h, runs, hist, docs, latest] = await Promise.all([
+    api("GET", "/health").catch(() => null),
+    api("GET", "/runs?limit=200").catch(() => []),
+    api("GET", "/evaluations/history?limit=30").catch(() => []),
+    api("GET", "/documents").catch(() => []),
+    api("GET", "/evaluations/latest").catch(() => null),
+  ]);
+  renderHomeStatus(h);
+  renderHomeKpis(runs, latest);
+  renderHomeCharts(runs, hist, docs);
+  renderHomeRecent(runs);
+  renderHomeEval(latest);
   $("home-samples").innerHTML = SAMPLES.map(([label, q, blurb], i) =>
     `<button class="sample" data-s="${i}"><b>${esc(label)}</b><span>${esc(blurb)}</span><span class="arrow">${esc(q.length > 52 ? q.slice(0, 50) + "…" : q)} →</span></button>`).join("");
   document.querySelectorAll("#home-samples button").forEach(b => b.onclick = () => askWith(SAMPLES[+b.dataset.s][1]));
   $("req-table").innerHTML = `<tr><th>Requirement</th><th>How it is met</th><th>Evidence</th><th>Status</th></tr>` +
     REQUIREMENTS.map(r => `<tr><td>${esc(r[0])}</td><td class="muted">${esc(r[1])}</td><td class="mono muted">${esc(r[2])}</td><td><span class="pill ${r[3].startsWith("Met") ? "pass" : ""}">${esc(r[3])}</span></td></tr>`).join("");
-  loadHomeStatus();
-  api("GET", "/evaluations/latest").then(report => {
-    const a = report.deterministic;
-    $("home-perf-note").textContent = `${a.mode.split(" (")[0]} · generated ${report.generated_at.slice(0, 16).replace("T", " ")} UTC`;
-    const tile = (k, v, d, cls) => `<div class="metric ${cls || ""}"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
-    $("home-perf").innerHTML = `<div class="grid">
-      ${tile("Cases passed", `${a.passed_cases}<span class="dim" style="font-size:16px"> / ${a.total_cases}</span>`, "deterministic checks", a.passed_cases === a.total_cases ? "good" : "bad")}
-      ${tile("Correct refusals", pct(a.correct_refusal_rate), "unsupported questions refused", "")}
-      ${tile("Citations verbatim", pct(a.citation_verbatim_rate), "excerpts found in stored text", "")}
-      ${tile("Unsupported claims", pct(a.unsupported_claim_rate), "claims dropped by grounding checks", "")}
-      ${tile("Average latency", `${a.avg_latency_ms}<span class="dim" style="font-size:14px"> ms</span>`, "pipeline only, no live model", "")}
-      ${tile("p95 latency", `${a.p95_latency_ms}<span class="dim" style="font-size:14px"> ms</span>`, "pipeline only, no live model", "")}
-      ${tile("Schema validation", pct(a.schema_validation_pass_rate), "LLM-called cases", "")}
-      ${tile("Tool success", pct(a.tool_execution_success_rate), "lookup_icd10 calls", "")}
-    </div>`;
-  }).catch(() => { $("home-perf").innerHTML = `<div class="empty"><b>No evaluation yet</b>Run the suite from Evaluation to see deterministic results here.</div>`; $("home-perf-note").textContent = ""; });
 }
-async function loadHomeStatus() {
-  try {
-    const h = await api("GET", "/health");
-    const cell = (k, v, cls) => `<div><div class="k">${k}</div><div class="v ${cls || ""}">${v}</div></div>`;
-    $("home-status").innerHTML =
-      cell("Backend", h.status === "ok" ? "Online" : "Degraded", h.status === "ok" ? "" : "") +
-      cell("Documents", h.documents) +
-      cell("Indexed chunks", h.indexed_chunks) +
-      cell("Model", h.mode === "mock" ? "Mock" : "Live", "");
-  } catch {
-    $("home-status").innerHTML = `<div><div class="k">Backend</div><div class="v" style="color:var(--err)">Offline</div></div><div><div class="k">Documents</div><div class="v">–</div></div><div><div class="k">Indexed chunks</div><div class="v">–</div></div><div><div class="k">Model</div><div class="v">–</div></div>`;
-  }
+function renderHomeStatus(h) {
+  if (!h) { $("home-status").innerHTML = `<div><div class="k">Backend</div><div class="v" style="color:var(--err)">Offline</div></div><div><div class="k">Documents</div><div class="v">–</div></div><div><div class="k">Indexed chunks</div><div class="v">–</div></div><div><div class="k">Model</div><div class="v">–</div></div>`; return; }
+  const cell = (k, v) => `<div><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  $("home-status").innerHTML = cell("Backend", h.status === "ok" ? "Online" : "Degraded") + cell("Documents", h.documents) + cell("Indexed chunks", h.indexed_chunks) + cell("Model", h.mode === "mock" ? "Mock" : "Live");
+}
+function renderHomeKpis(runs, latest) {
+  const total = runs.length;
+  const answered = runs.filter(r => r.status === "answered").length;
+  const refused = runs.filter(r => r.status === "insufficient_evidence").length;
+  const errors = runs.filter(r => r.status === "error").length;
+  const lat = runs.map(r => r.total_latency_ms).sort((a, b) => a - b);
+  const p50 = quantile(lat, 0.5);
+  const passRate = latest ? pctOf(latest.deterministic.passed_cases, latest.deterministic.total_cases) : null;
+  const kpi = (k, v, s, cls) => `<div class="kpi ${cls || ""}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  $("home-kpis").innerHTML =
+    kpi("Queries recorded", total, `${errors} controlled error${errors === 1 ? "" : "s"} · ${runs.filter(r => r.source === "api").length} from the API`) +
+    kpi("Answer rate", total ? `${pctOf(answered, total)}<small>%</small>` : "–", `${answered} answered of ${total}`, total && answered / total >= 0.5 ? "good" : "") +
+    kpi("Refusal rate", total ? `${pctOf(refused, total)}<small>%</small>` : "–", `${refused} refused: no supported evidence`, "") +
+    kpi("Median latency", p50 == null ? "–" : `${p50}<small> ms</small>`, `pipeline only · evaluation pass ${passRate == null ? "n/a" : passRate + "%"}`, "");
+}
+function renderHomeCharts(runs, hist, docs) {
+  const outcomes = [
+    { label: "Answered", value: runs.filter(r => r.status === "answered").length, color: "var(--ok)" },
+    { label: "Refused", value: runs.filter(r => r.status === "insufficient_evidence").length, color: "var(--warn)" },
+    { label: "Controlled error", value: runs.filter(r => r.status === "error").length, color: "var(--err)" },
+  ];
+  const donut = runs.length
+    ? `<div class="donut-wrap">${donutSVG(outcomes)}<div class="legend-list">${outcomes.map(o => `<div><i style="background:${o.color}"></i>${esc(o.label)}<b>${o.value}</b></div>`).join("")}</div></div>`
+    : `<div class="empty-mini">No queries yet. Ask a question to start the record.</div>`;
+  const recent = runs.slice(0, 50).reverse();
+  const latency = recent.length >= 2 ? latencySVG(recent.map(r => r.total_latency_ms)) : `<div class="empty-mini">Run at least two queries to see latency over time.</div>`;
+  const trend = hist.length
+    ? `<div class="trend-d">${[...hist].reverse().map(h => { const p = h.total_cases ? h.passed_cases / h.total_cases : 0; const cls = p === 1 ? "" : p === 0 ? "none" : "partial"; return `<div class="col" title="${esc(h.created_at)}"><span class="val">${h.passed_cases}/${h.total_cases}</span><div class="b ${cls}" style="height:${Math.max(6, p * 100)}%"></div><span class="lab">${esc(h.created_at.slice(11, 16))}</span></div>`; }).join("")}</div>`
+    : `<div class="empty-mini">No evaluation runs stored yet.</div>`;
+  const corpus = docs.length
+    ? docs.slice().sort((a, b) => b.chunk_count - a.chunk_count).map(d => `<div class="hb ${d.file_type === "pdf" ? "ft-pdf" : ""}" title="${esc(d.name)}"><span class="nm">${esc(d.name)}</span><span class="track"><i style="width:${Math.max(4, d.chunk_count / Math.max(1, ...docs.map(x => x.chunk_count)) * 100)}%"></i></span><span class="n">${d.chunk_count}</span></div>`).join("")
+    : `<div class="empty-mini">No documents ingested. Load the sample corpus or upload your own.</div>`;
+  $("home-charts").innerHTML = `
+    <div class="panel"><div class="panel-head"><h3>Query outcomes</h3><span>${runs.length} runs</span></div>${donut}<p class="panel-note">Answered means every claim passed grounding checks. Refused means no supported evidence, so no answer was produced.</p></div>
+    <div class="panel span2"><div class="panel-head"><h3>Latency, recent queries</h3><span>last ${recent.length} runs</span></div>${latency}<p class="panel-note">Pipeline latency only. A live model adds its own response time, which is not measured in mock mode.</p></div>
+    <div class="panel"><div class="panel-head"><h3>Evaluation trend</h3><span>passed per run</span></div>${trend}<p class="panel-note">Each bar is one stored run of the 10-case suite. Amber means partial, red means failing.</p></div>
+    <div class="panel span2"><div class="panel-head"><h3>Guardrails fired</h3><span>recent runs</span></div><div id="home-guards"><div class="skel"></div></div><p class="panel-note">How often each safety check changed an outcome. Zero is expected on clean input.</p></div>
+    <div class="panel span3"><div class="panel-head"><h3>Corpus by chunk</h3><span>${docs.length} documents · ${docs.reduce((n, d) => n + d.chunk_count, 0)} chunks</span></div><div style="display:flex;flex-direction:column;gap:9px">${corpus}</div><p class="panel-note">Amber bars are PDFs. Chunk counts show how much of each document is searchable.</p></div>`;
+  loadGuardrails(runs.slice(0, 40));
+}
+async function loadGuardrails(recent) {
+  const details = await Promise.all(recent.map(r => api("GET", "/runs/" + encodeURIComponent(r.run_id)).catch(() => null)));
+  const counts = {};
+  details.forEach(d => (d && d.review_reasons || []).forEach(x => { if (x !== "routine_demo_review" && x !== "controlled_error") counts[x] = (counts[x] || 0) + 1; }));
+  const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  $("home-guards").innerHTML = rows.length
+    ? `<div style="display:flex;flex-direction:column;gap:9px">${rows.map(([k, n]) => `<div class="hb"><span class="nm">${esc(k.replace(/_/g, " "))}</span><span class="track"><i style="width:${n / max * 100}%"></i></span><span class="n">${n}</span></div>`).join("")}</div>`
+    : `<div class="empty-mini">No guardrail events in the last ${recent.length} runs.</div>`;
+}
+function renderHomeRecent(runs) {
+  const rows = runs.slice(0, 8);
+  if (!rows.length) { $("home-recent").innerHTML = `<div class="empty"><b>No executions yet</b>Ask a question and it will appear here.</div>`; return; }
+  const maxLat = Math.max(1, ...rows.map(r => r.total_latency_ms));
+  $("home-recent").innerHTML = `<table><tr><th>Time (UTC)</th><th>Query</th><th>Source</th><th>Status</th><th>Validation</th><th>Latency</th></tr>` +
+    rows.map(r => `<tr class="click" data-run="${esc(r.run_id)}"><td class="mono muted">${esc(r.created_at.slice(5, 16).replace("T", " "))}</td><td class="q" title="${esc(r.query)}">${esc(r.query)}</td><td class="muted">${esc(r.source)}</td>
+      <td><span class="pill ${r.status === "answered" ? "pass" : r.status === "error" ? "fail" : "warn"}">${esc(r.status.replace(/_/g, " "))}</span></td>
+      <td class="muted">${esc(r.validation_status)}</td><td><div class="lat-bar"><i style="width:${Math.max(3, r.total_latency_ms / maxLat * 70)}px"></i>${r.total_latency_ms} ms</div></td></tr>`).join("") + `</table>`;
+  document.querySelectorAll("#home-recent tr.click").forEach(tr => tr.onclick = () => show("history"));
+}
+function renderHomeEval(latest) {
+  if (!latest) { $("home-perf").innerHTML = `<div class="empty"><b>No evaluation yet</b>Run the suite from Evaluation to see deterministic results here.</div>`; $("home-perf-note").textContent = ""; return; }
+  const a = latest.deterministic;
+  $("home-perf-note").textContent = `${a.mode.split(" (")[0]} · ${latest.generated_at.slice(0, 16).replace("T", " ")} UTC`;
+  const cell = (k, v) => `<div><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  $("home-perf").innerHTML = `<div class="evalbar">${cell("Cases passed", `${a.passed_cases}<span class="dim" style="font-size:13px"> / ${a.total_cases}</span>`)}${cell("Citations verbatim", pct(a.citation_verbatim_rate))}${cell("Correct refusals", pct(a.correct_refusal_rate))}${cell("Schema validation", pct(a.schema_validation_pass_rate))}</div>`;
 }
 
 // ---------------------------------------------------------------- ask + options
