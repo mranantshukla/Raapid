@@ -19,6 +19,15 @@ It runs fully offline by default, using a deterministic **mock LLM**. Every mock
 
 ## Quick start
 
+One command starts the backend and the UI together:
+
+```bash
+pip install -r requirements.txt -r requirements-ui.txt
+scripts/run_mvp.sh     # UI http://localhost:8501 · API docs http://localhost:8000/docs
+```
+
+Manual start, if you prefer two terminals:
+
 Requires Python 3.11 or later. Tested on Python 3.13, Linux.
 
 ```bash
